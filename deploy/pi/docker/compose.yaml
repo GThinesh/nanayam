@@ -7,6 +7,8 @@ services:
     restart: unless-stopped
     command: ["--wiredTigerCacheSizeGB", "0.25", "--bind_ip_all"]
     mem_limit: 768m
+    ports:
+      - "127.0.0.1:27017:27017"
     volumes:
       - mongo-data:/data/db
     healthcheck:
