@@ -449,6 +449,8 @@ h1 {
 .ledger-table .acct-sub { margin-top: 2px; font-size: 11.5px; color: var(--ink-3); }
 .ledger-table .native { display: block; }
 .ledger-table .converted { display: block; margin-top: 2px; font-size: 10.5px; color: var(--ink-3); }
+.ledger-table .actions-cell { text-align: right; white-space: nowrap; }
+.ledger-table .actions-cell .btn + .btn { margin-left: 6px; }
 
 .chip {
   display: inline-flex;
@@ -1297,6 +1299,61 @@ h1 {
   .spec { grid-template-columns: 1fr; gap: 4px; }
   .screen-link { grid-template-columns: 28px minmax(0, 1fr); }
   .screen-link .go { display: none; }
+
+  .ledger-table thead { display: none; }
+  .ledger-table,
+  .ledger-table tbody,
+  .ledger-table tr,
+  .ledger-table td { display: block; }
+  .ledger-table tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px 12px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .ledger-table tr:last-child { border-bottom: 0; }
+  .ledger-table td { padding: 0; border: 0; }
+  .ledger-table td.hide-sm { display: none; }
+  .ledger-table .acct-cell { grid-column: 1; }
+  .ledger-table .balance-cell {
+    grid-column: 2;
+    grid-row: 1;
+    align-self: start;
+    text-align: right;
+    font-size: 12px;
+    white-space: normal;
+  }
+  .ledger-table .actions-cell {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    display: flex;
+    justify-content: flex-start;
+    gap: 8px;
+    padding-top: 2px;
+    text-align: left;
+  }
+  .ledger-table .actions-cell .btn {
+    min-height: 40px;
+    padding: 8px 16px;
+    font-size: 12.5px;
+  }
+  .ledger-table .actions-cell .btn + .btn { margin-left: 0; }
+
+  .form-actions { flex-direction: column; align-items: stretch; }
+  .form-actions .btn { justify-content: center; min-height: 44px; }
+  .combo-option { padding: 11px 9px; }
+
+  .org-row { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 12px; padding: 14px 0; }
+  .org-row .cat-amount { grid-column: 2; grid-row: 1; display: block; text-align: right; }
+  .org-row .cat-actions {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    justify-content: flex-start;
+    gap: 18px;
+    opacity: 1;
+  }
+  .org-row .cat-actions button { min-height: 40px; padding: 8px 0; font-size: 12px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -23,12 +23,15 @@ const ACCOUNT_TYPES: readonly AccountType[] = [
   "FIXED_DEPOSIT",
 ];
 
+const ACCOUNT_STATUSES: readonly AccountStatus[] = ["ACTIVE", "CLOSED", "ARCHIVED"];
+
 interface AccountFormState {
   name: string;
   organisationId: string;
   organisationName: string;
   type: AccountType;
   currency: Currency;
+  status: AccountStatus;
   openingBalance: string;
   openingDate: string;
   notes: string;
@@ -38,6 +41,7 @@ interface AccountFormState {
   annualRatePercent: string;
   taxRatePercent: string;
   linkedAccountId: string;
+  rolloverFromId: string;
 }
 
 function todayIso(): string {
@@ -51,6 +55,7 @@ function emptyForm(): AccountFormState {
     organisationName: "",
     type: "SAVINGS",
     currency: "SEK",
+    status: "ACTIVE",
     openingBalance: "0",
     openingDate: todayIso(),
     notes: "",
@@ -60,6 +65,39 @@ function emptyForm(): AccountFormState {
     annualRatePercent: "",
     taxRatePercent: "",
     linkedAccountId: "",
+    rolloverFromId: "",
+  };
+}
+
+/** A rate fraction as the percent string the form inputs expect. */
+function percentString(fraction: number): string {
+  return String(Number((fraction * 100).toFixed(4)));
+}
+
+function toFormState(account: AccountRecord): AccountFormState {
+  const deposit = account.deposit;
+  const interest = account.interest;
+  return {
+    name: account.name,
+    organisationId: account.organisationId ?? "",
+    organisationName: account.organisationName ?? "",
+    type: account.type,
+    currency: account.currency,
+    status: account.status,
+    openingBalance: String(account.openingBalance),
+    openingDate: account.openingDate,
+    notes: account.notes ?? "",
+    startDate: deposit?.startDate ?? interest?.startDate ?? todayIso(),
+    endDate: deposit?.endDate ?? "",
+    grossInterest: deposit ? String(deposit.grossInterest) : "",
+    annualRatePercent: interest ? percentString(interest.annualRate) : "",
+    taxRatePercent: deposit
+      ? percentString(deposit.taxRate)
+      : interest
+        ? percentString(interest.taxRate)
+        : "",
+    linkedAccountId: deposit?.linkedAccountId ?? "",
+    rolloverFromId: deposit?.rolloverFromId ?? "",
   };
 }
 
@@ -74,6 +112,7 @@ function buildAccountInput(form: AccountFormState): AccountInput {
     organisationId: form.organisationId || undefined,
     type: form.type,
     currency: form.currency,
+    status: form.status,
     openingBalance: Number(form.openingBalance),
     openingDate: form.openingDate,
     notes: form.notes.trim() || undefined,
@@ -94,6 +133,7 @@ function buildAccountInput(form: AccountFormState): AccountInput {
       grossInterest: Number(form.grossInterest),
       taxRate: Number(form.taxRatePercent) / 100,
       linkedAccountId: form.linkedAccountId,
+      rolloverFromId: form.rolloverFromId || undefined,
     };
   }
 
@@ -155,6 +195,7 @@ export function Accounts() {
   } = useAccounts();
   const [actionError, setActionError] = useState<string | null>(null);
   const [archivingId, setArchivingId] = useState<string | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState<AccountFormState>(emptyForm);
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -165,11 +206,12 @@ export function Accounts() {
     () =>
       accounts.filter(
         (account) =>
+          account.id !== editingId &&
           account.status === "ACTIVE" &&
           (account.type === "SAVINGS" || account.type === "CHECKING") &&
           account.currency === form.currency,
       ),
-    [accounts, form.currency],
+    [accounts, form.currency, editingId],
   );
 
   useEffect(() => {
@@ -192,20 +234,43 @@ export function Accounts() {
   const canSubmit = !saving && (!isFixedDeposit || eligibleLinkedAccounts.length > 0);
 
   function focusNewAccount() {
-    formSectionRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    setEditingId(null);
+    setForm(emptyForm());
+    setFormError(null);
+    formSectionRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
     nameInputRef.current?.focus({ preventScroll: true });
+  }
+
+  function startEdit(account: AccountRecord) {
+    setEditingId(account.id);
+    setForm(toFormState(account));
+    setFormError(null);
+    formSectionRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
+    nameInputRef.current?.focus({ preventScroll: true });
+  }
+
+  function cancelEdit() {
+    setEditingId(null);
+    setForm(emptyForm());
+    setFormError(null);
   }
 
   function updateField<K extends keyof AccountFormState>(key: K, value: AccountFormState[K]) {
     setForm((current) => ({ ...current, [key]: value }));
   }
 
-  async function handleCreate(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFormError(null);
     setSaving(true);
     try {
-      await api.accounts.create(buildAccountInput(form));
+      const input = buildAccountInput(form);
+      if (editingId) {
+        await api.accounts.update(editingId, input);
+      } else {
+        await api.accounts.create(input);
+      }
+      setEditingId(null);
       setForm(emptyForm());
       reload();
     } catch (error) {
@@ -220,6 +285,9 @@ export function Accounts() {
     setArchivingId(account.id);
     try {
       await api.accounts.update(account.id, toAccountInput(account, "ARCHIVED"));
+      if (editingId === account.id) {
+        cancelEdit();
+      }
       reload();
     } catch (error) {
       setActionError(messageFor(error));
@@ -275,7 +343,7 @@ export function Accounts() {
               <tbody>
                 {accounts.map((account) => (
                   <tr key={account.id}>
-                    <td>
+                    <td className="acct-cell">
                       <div className="acct-name">{account.name}</div>
                       <div className="acct-sub">{account.organisationName ?? "—"}</div>
                     </td>
@@ -284,7 +352,7 @@ export function Accounts() {
                         {accountTypeLabel(account.type)}
                       </span>
                     </td>
-                    <td className="num">
+                    <td className="num balance-cell">
                       <span className="native">
                         {formatNative(balances[account.id] ?? 0, account.currency)}
                       </span>
@@ -295,7 +363,15 @@ export function Accounts() {
                       </span>
                     </td>
                     <td className="hide-sm">{account.currency}</td>
-                    <td className="num">
+                    <td className="num actions-cell">
+                      <button
+                        className="btn small ghost"
+                        type="button"
+                        disabled={archivingId === account.id}
+                        onClick={() => startEdit(account)}
+                      >
+                        Edit
+                      </button>
                       <button
                         className="btn small ghost"
                         type="button"
@@ -330,11 +406,13 @@ export function Accounts() {
 
         <section className="panel" ref={formSectionRef} id="new-account">
           <div className="panel-head">
-            <h2 className="panel-title">New account</h2>
-            <span className="panel-sub">Saved to the ledger</span>
+            <h2 className="panel-title">{editingId ? "Edit account" : "New account"}</h2>
+            <span className="panel-sub">
+              {editingId ? "All fields, saved to the ledger" : "Saved to the ledger"}
+            </span>
           </div>
 
-          <form onSubmit={handleCreate}>
+          <form onSubmit={handleSubmit}>
             <div className="form-grid">
               <div className="field">
                 <label htmlFor={`${ids}-name`}>Name</label>
@@ -389,6 +467,25 @@ export function Accounts() {
                   ))}
                 </select>
               </div>
+
+              {editingId ? (
+                <div className="field">
+                  <label htmlFor={`${ids}-status`}>Status</label>
+                  <select
+                    id={`${ids}-status`}
+                    value={form.status}
+                    onChange={(event) =>
+                      updateField("status", event.target.value as AccountStatus)
+                    }
+                  >
+                    {ACCOUNT_STATUSES.map((status) => (
+                      <option key={status} value={status}>
+                        {accountStatusLabel(status)}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+              ) : null}
 
               <div className="field">
                 <label htmlFor={`${ids}-opening-balance`}>Opening balance</label>
@@ -562,8 +659,13 @@ export function Accounts() {
             ) : null}
 
             <div className="form-actions">
+              {editingId ? (
+                <button className="btn ghost" type="button" onClick={cancelEdit}>
+                  Cancel
+                </button>
+              ) : null}
               <button className="btn primary" type="submit" disabled={!canSubmit}>
-                {saving ? "Creating…" : "Create account"}
+                {saving ? "Saving…" : editingId ? "Save changes" : "Create account"}
               </button>
             </div>
           </form>

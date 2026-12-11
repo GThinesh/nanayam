@@ -35,6 +35,33 @@ const SAVINGS = account({
   organisationName: "Swedbank",
 });
 
+const LKR_SAVINGS = account({
+  id: "lkr-savings",
+  name: "LKR Savings",
+  currency: "LKR",
+});
+
+const FIXED_DEPOSIT = account({
+  id: "fd",
+  name: "Commercial Bank Fixed Deposit",
+  organisationId: "commercial-org",
+  organisationName: "Commercial Bank",
+  type: "FIXED_DEPOSIT",
+  currency: "LKR",
+  openingBalance: 1250000,
+  deposit: {
+    principal: 1250000,
+    startDate: "2026-01-01",
+    endDate: "2027-01-01",
+    grossInterest: 71875,
+    taxRate: 0.05,
+    taxAmount: 3593.75,
+    netInterest: 68281.25,
+    impliedAnnualRate: 0.115,
+    linkedAccountId: "lkr-savings",
+  },
+});
+
 describe("accounts", () => {
   beforeEach(() => {
     vi.clearAllMocks();
@@ -184,6 +211,75 @@ describe("accounts", () => {
         type: "SAVINGS",
         currency: "SEK",
         status: "ARCHIVED",
+      }),
+    );
+  });
+
+  it("edits every field on an existing account", async () => {
+    vi.mocked(api.accounts.list).mockResolvedValue([SAVINGS]);
+    const user = userEvent.setup();
+    renderAccounts();
+    await screen.findByText("Swedbank Everyday");
+
+    await user.click(screen.getByRole("button", { name: "Edit" }));
+
+    expect(screen.getByLabelText("Name")).toHaveValue("Swedbank Everyday");
+    await user.clear(screen.getByLabelText("Name"));
+    await user.type(screen.getByLabelText("Name"), "Swedbank Main");
+    await user.selectOptions(screen.getByLabelText("Currency"), "USD");
+    await user.selectOptions(screen.getByLabelText("Status"), "CLOSED");
+    const openingBalance = screen.getByLabelText("Opening balance");
+    await user.clear(openingBalance);
+    await user.type(openingBalance, "2500");
+    await user.type(screen.getByLabelText("Notes"), "Main account");
+
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+
+    expect(api.accounts.update).toHaveBeenCalledWith(
+      "savings",
+      expect.objectContaining({
+        name: "Swedbank Main",
+        organisationId: "swedbank-org",
+        currency: "USD",
+        status: "CLOSED",
+        openingBalance: 2500,
+        notes: "Main account",
+      }),
+    );
+  });
+
+  it("prefills fixed-deposit terms when editing", async () => {
+    vi.mocked(api.accounts.list).mockResolvedValue([FIXED_DEPOSIT, LKR_SAVINGS]);
+    const user = userEvent.setup();
+    renderAccounts();
+    await screen.findByText("Commercial Bank Fixed Deposit");
+
+    const row = screen.getByText("Commercial Bank Fixed Deposit").closest("tr");
+    expect(row).not.toBeNull();
+    await user.click(within(row as HTMLElement).getByRole("button", { name: "Edit" }));
+
+    expect(screen.getByLabelText("Maturity date")).toHaveValue("2027-01-01");
+    expect(screen.getByLabelText("Gross interest")).toHaveValue(71875);
+    expect(screen.getByLabelText("Tax rate, percent")).toHaveValue(5);
+    expect(screen.getByLabelText("Linked account")).toHaveValue("lkr-savings");
+
+    const gross = screen.getByLabelText("Gross interest");
+    await user.clear(gross);
+    await user.type(gross, "80000");
+    await user.click(screen.getByRole("button", { name: "Save changes" }));
+
+    expect(api.accounts.update).toHaveBeenCalledWith(
+      "fd",
+      expect.objectContaining({
+        type: "FIXED_DEPOSIT",
+        currency: "LKR",
+        deposit: expect.objectContaining({
+          startDate: "2026-01-01",
+          endDate: "2027-01-01",
+          grossInterest: 80000,
+          taxRate: 0.05,
+          linkedAccountId: "lkr-savings",
+        }),
       }),
     );
   });
