@@ -43,6 +43,13 @@ docker compose ps
 curl -sS http://127.0.0.1/api/health
 ```
 
+Or run the redeploy script from the repo root on the PC. It builds both artifacts, copies them, restarts the stack, and checks health:
+
+```powershell
+./deploy/pi/redeploy.ps1
+./deploy/pi/redeploy.ps1 -RunTests
+```
+
 Open `http://<pi-ip>/` on the LAN. The app password is the one stored in the `app_settings` document; change it in Settings after the first login.
 
 ## Data
@@ -74,17 +81,26 @@ Copy backups off the Pi. A backup that only exists on the Pi is not a backup.
 
 ## Cloudflare
 
-The frontend listens on port 80 for a Cloudflare Tunnel to target. Point `cloudflared` at `http://127.0.0.1:80`, or at the Pi's LAN address from another machine on the network.
+The Pi already runs an existing `cloudflared` systemd service with a dashboard-managed token tunnel (`/etc/cloudflared/token`). Do not install a second tunnel; add the app to that one.
 
-When the public URL is HTTPS, set `COOKIE_SECURE: "true"` in the backend environment and recreate it:
+In Cloudflare Zero Trust, go to Networks, Tunnels, open the existing tunnel, and add a Public Hostname:
+
+- Subdomain and domain: for example `nanayam.example.com`
+- Service type: `HTTP`
+- URL: `localhost:80`
+
+`cloudflared` runs on the Pi host, so `localhost:80` reaches the published nginx port. Cloudflare creates the DNS record and terminates TLS.
+
+Once the hostname answers over HTTPS, set `COOKIE_SECURE: "true"` in `compose.yaml` and recreate the backend:
 
 ```bash
+cd /home/thinesh/nanayam
 docker compose up -d backend
 ```
 
-With `COOKIE_SECURE=true`, plain HTTP LAN access will not receive the session cookie. Keep it false if LAN HTTP access matters, or access through the tunnel only.
+With `COOKIE_SECURE=true`, plain HTTP LAN access no longer receives the session cookie. Use the Cloudflare hostname, or keep the value false if LAN HTTP access matters more.
 
-To keep port 80 off the LAN when only the tunnel should reach it, change the frontend port mapping to `"127.0.0.1:80:80"`.
+If the tunnel should be the only way in, change the frontend port mapping to `"127.0.0.1:80:80"` and redeploy.
 
 ## Logs and troubleshooting
 
