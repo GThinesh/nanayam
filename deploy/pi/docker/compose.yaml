@@ -1,0 +1,51 @@
+name: nanayam
+
+services:
+  mongo:
+    image: mongo:8
+    container_name: nanayam-mongo
+    restart: unless-stopped
+    command: ["--wiredTigerCacheSizeGB", "0.25", "--bind_ip_all"]
+    mem_limit: 768m
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend.Dockerfile
+    container_name: nanayam-backend
+    restart: unless-stopped
+    environment:
+      MONGODB_URI: mongodb://mongo:27017/nanayam
+      PORT: "8080"
+      COOKIE_SECURE: "false"
+      APP_TIMEZONE: Europe/Stockholm
+      TZ: Europe/Stockholm
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx256m -XX:MaxMetaspaceSize=128m -XX:+ExitOnOutOfMemoryError"
+    mem_limit: 512m
+    depends_on:
+      mongo:
+        condition: service_healthy
+
+  frontend:
+    build:
+      context: .
+      dockerfile: frontend.Dockerfile
+    container_name: nanayam-frontend
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    mem_limit: 96m
+    depends_on:
+      - backend
+
+volumes:
+  mongo-data:
+    external: true
+    name: myvault-test-mongo-data
