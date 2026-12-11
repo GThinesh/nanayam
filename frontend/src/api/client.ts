@@ -318,6 +318,28 @@ export interface IncomeQuery {
   to?: string;
 }
 
+export interface AttributionComponent {
+  key: string;
+  label: string;
+  amount: number;
+  kind: "total" | "positive" | "negative" | "signed";
+}
+
+export interface NetWorthAttribution {
+  currency: Currency;
+  from: string;
+  to: string;
+  opening: number;
+  closing: number;
+  components: AttributionComponent[];
+}
+
+export interface AttributionQuery {
+  currency?: Currency;
+  from?: string;
+  to?: string;
+}
+
 export interface GenerationResult {
   generated: number;
 }
@@ -516,6 +538,10 @@ export const api = {
       }),
     income: (params: IncomeQuery = {}, signal?: AbortSignal) =>
       request<IncomeProjection>(`/api/reports/income${queryString({ ...params })}`, {
+        signal,
+      }),
+    attribution: (params: AttributionQuery = {}, signal?: AbortSignal) =>
+      request<NetWorthAttribution>(`/api/reports/attribution${queryString({ ...params })}`, {
         signal,
       }),
   },

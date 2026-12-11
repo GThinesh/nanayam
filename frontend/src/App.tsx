@@ -1,6 +1,7 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AppShell } from "./components/AppShell";
 import { Accounts } from "./pages/Accounts";
+import { Analytics } from "./pages/Analytics";
 import { Categories } from "./pages/Categories";
 import { FixedDeposit } from "./pages/FixedDeposit";
 import { Income } from "./pages/Income";
@@ -30,6 +31,7 @@ function AuthenticatedApp({ me }: { me: Me }) {
                 <Route path="transactions" element={<Transactions />} />
                 <Route path="recurring" element={<Recurring />} />
                 <Route path="income" element={<Income />} />
+                <Route path="analytics" element={<Analytics />} />
                 <Route path="accounts" element={<Accounts />} />
                 <Route path="deposit" element={<FixedDeposit />} />
                 <Route path="categories" element={<Categories />} />

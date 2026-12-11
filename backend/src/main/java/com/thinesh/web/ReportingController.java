@@ -5,6 +5,7 @@ import com.thinesh.service.ReportingService;
 import com.thinesh.web.dto.Responses.CashFlowRow;
 import com.thinesh.web.dto.Responses.DepositScheduleRow;
 import com.thinesh.web.dto.Responses.IncomeProjection;
+import com.thinesh.web.dto.Responses.NetWorthAttribution;
 import com.thinesh.web.dto.Responses.NetWorthSeries;
 import java.time.LocalDate;
 import java.util.List;
@@ -52,5 +53,13 @@ public class ReportingController {
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         return reportingService.income(currency, from, to);
+    }
+
+    @GetMapping("/attribution")
+    public NetWorthAttribution attribution(
+            @RequestParam(required = false) CurrencyCode currency,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return reportingService.attribution(currency, from, to);
     }
 }

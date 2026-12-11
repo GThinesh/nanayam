@@ -2,6 +2,7 @@ import { vi } from "vitest";
 import type {
   AccountInput,
   AccountRecord,
+  AttributionQuery,
   AuditEventRecord,
   AuthStatus,
   BalanceResponse,
@@ -13,11 +14,11 @@ import type {
   GenerationResult,
   IncomeProjection,
   IncomeQuery,
-  LoginResult,
-  Me,
+  LoginResult,  Me,
   MessageResult,
   NetWorthQuery,
   NetWorthSeries,
+  NetWorthAttribution,
   OrganisationInput,
   ProjectionQuery,
   ProjectionRow,
@@ -453,6 +454,29 @@ const DEFAULT_INCOME = (
   ],
 });
 
+const DEFAULT_ATTRIBUTION = (
+  currency: Currency,
+  from: string,
+  to: string,
+): NetWorthAttribution => ({
+  currency,
+  from,
+  to,
+  opening: 180000,
+  closing: 196000,
+  components: [
+    { key: "opening", label: "Opening net worth", amount: 180000, kind: "total" },
+    { key: "income", label: "Income", amount: 42500, kind: "positive" },
+    { key: "interest", label: "Interest", amount: 2050, kind: "positive" },
+    { key: "expenses", label: "Expenses", amount: -22000, kind: "negative" },
+    { key: "moneyMarket", label: "Money-market accrual", amount: 0, kind: "positive" },
+    { key: "adjustments", label: "Adjustments", amount: 0, kind: "signed" },
+    { key: "newAccounts", label: "New accounts", amount: 0, kind: "positive" },
+    { key: "fx", label: "FX and other", amount: -6550, kind: "signed" },
+    { key: "closing", label: "Closing net worth", amount: 196000, kind: "total" },
+  ],
+});
+
 function cashflowForCurrency(currency: Currency): CashFlowRow[] {
   const factor = currency === "USD" ? 1 / 10.35 : currency === "LKR" ? 332.9 / 10.35 : 1;
   return DEFAULT_CASHFLOW.map((row) => ({
@@ -719,6 +743,15 @@ export const api = {
           params.from ?? "2026-12-11",
           params.to ?? "2027-12-11",
         ),
+    ),
+    attribution: vi.fn<
+      (params?: AttributionQuery, signal?: AbortSignal) => Promise<NetWorthAttribution>
+    >(async (params = {}) =>
+      DEFAULT_ATTRIBUTION(
+        params.currency ?? "SEK",
+        params.from ?? "2026-01-01",
+        params.to ?? "2026-12-31",
+      ),
     ),
   },
 

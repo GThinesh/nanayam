@@ -71,6 +71,14 @@ public final class Responses {
                                    List<IncomeMonth> accrual) {
     }
 
+    public record AttributionComponent(String key, String label, BigDecimal amount, String kind) {
+    }
+
+    public record NetWorthAttribution(CurrencyCode currency, LocalDate from, LocalDate to,
+                                      BigDecimal opening, BigDecimal closing,
+                                      List<AttributionComponent> components) {
+    }
+
     public record GenerationResult(int generated) {
     }
 

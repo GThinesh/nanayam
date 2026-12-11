@@ -16,6 +16,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: "/transactions", label: "Transactions", icon: "transactions" },
   { to: "/recurring", label: "Recurring", icon: "recurring" },
   { to: "/income", label: "Income", icon: "income" },
+  { to: "/analytics", label: "Analytics", icon: "analytics" },
   { to: "/accounts", label: "Accounts", icon: "accounts" },
   { to: "/categories", label: "Categories", icon: "categories" },
   { to: "/settings", label: "Settings", icon: "settings" },

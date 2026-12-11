@@ -10,6 +10,7 @@ import com.thinesh.domain.DepositTerms;
 import com.thinesh.domain.ExchangeRate;
 import com.thinesh.domain.InterestTerms;
 import com.thinesh.domain.Transaction;
+import com.thinesh.domain.TransactionSource;
 import com.thinesh.domain.TransactionType;
 import com.thinesh.math.AccountLedger;
 import com.thinesh.math.DepositMath;
@@ -22,11 +23,13 @@ import com.thinesh.repository.CategoryRepository;
 import com.thinesh.repository.ExchangeRateRepository;
 import com.thinesh.repository.TransactionRepository;
 import com.thinesh.web.ApiException;
+import com.thinesh.web.dto.Responses.AttributionComponent;
 import com.thinesh.web.dto.Responses.CashFlowRow;
 import com.thinesh.web.dto.Responses.DepositScheduleRow;
 import com.thinesh.web.dto.Responses.IncomeEvent;
 import com.thinesh.web.dto.Responses.IncomeMonth;
 import com.thinesh.web.dto.Responses.IncomeProjection;
+import com.thinesh.web.dto.Responses.NetWorthAttribution;
 import com.thinesh.web.dto.Responses.NetWorthPoint;
 import com.thinesh.web.dto.Responses.NetWorthSeries;
 import com.thinesh.web.dto.Responses.ProjectionRow;
@@ -328,6 +331,132 @@ public class ReportingService {
         return InterestMath.balance(principal, terms, date)
                 .subtract(principal)
                 .setScale(2, RoundingMode.HALF_UP);
+    }
+
+    /**
+     * Decomposes the change in net worth. Income, expenses, adjustments, maturity interest,
+     * money-market accrual and new-account openings are valued at their own dates. The remaining
+     * difference is reported as FX and other, absorbing valuation and cross-currency effects.
+     */
+    public NetWorthAttribution attribution(CurrencyCode reporting, LocalDate from, LocalDate to) {
+        CurrencyCode currency = reporting != null ? reporting : CurrencyCode.SEK;
+        LocalDate end = to != null ? to : LocalDate.now(clock);
+        LocalDate start = from != null ? from : end.minusMonths(6);
+        if (end.isBefore(start)) {
+            throw ApiException.badRequest("Attribution start must be on or before end");
+        }
+
+        List<Account> accounts = accountRepository.findAll().stream()
+                .filter(account -> account.getStatus() != AccountStatus.ARCHIVED)
+                .toList();
+        List<Transaction> upToEnd = transactionRepository.findByDateLessThanEqualOrderByDateAsc(end);
+        Map<String, List<Transaction>> primaryByAccount = upToEnd.stream()
+                .collect(Collectors.groupingBy(Transaction::getAccountId));
+        Map<String, List<Transaction>> counterByAccount = upToEnd.stream()
+                .filter(transaction -> transaction.getToAccountId() != null)
+                .collect(Collectors.groupingBy(Transaction::getToAccountId));
+
+        Map<String, AccountLedger> ledgers = new HashMap<>();
+        for (Account account : accounts) {
+            ledgers.put(account.getId(), AccountLedger.build(account,
+                    primaryByAccount.getOrDefault(account.getId(), List.of()),
+                    counterByAccount.getOrDefault(account.getId(), List.of())));
+        }
+        List<ExchangeRate> rates = exchangeRateRepository.findByDateLessThanEqualOrderByDateAsc(end);
+        BigDecimal opening = netWorthOn(accounts, ledgers, rates, currency, start);
+        BigDecimal closing = netWorthOn(accounts, ledgers, rates, currency, end);
+
+        BigDecimal income = BigDecimal.ZERO;
+        BigDecimal interest = BigDecimal.ZERO;
+        BigDecimal expenses = BigDecimal.ZERO;
+        BigDecimal adjustments = BigDecimal.ZERO;
+        List<Transaction> window = transactionRepository
+                .findByDateBetweenOrderByDateAsc(start.plusDays(1), end);
+        for (Transaction transaction : window) {
+            BigDecimal converted = exchangeRateService.convert(
+                    transaction.getAmount(), transaction.getCurrency(), currency, transaction.getDate());
+            switch (transaction.getType()) {
+                case INCOME -> {
+                    if (transaction.getSource() == TransactionSource.FD_MATURITY) {
+                        interest = interest.add(converted);
+                    } else {
+                        income = income.add(converted);
+                    }
+                }
+                case EXPENSE -> expenses = expenses.subtract(converted);
+                case ADJUSTMENT -> adjustments = adjustments.add(converted);
+                default -> {
+                }
+            }
+        }
+
+        BigDecimal newAccounts = BigDecimal.ZERO;
+        for (Account account : accounts) {
+            LocalDate opened = account.getOpeningDate();
+            if (opened != null && opened.isAfter(start) && !opened.isAfter(end)) {
+                BigDecimal balance = account.getOpeningBalance() == null
+                        ? BigDecimal.ZERO : account.getOpeningBalance();
+                newAccounts = newAccounts.add(exchangeRateService.convert(
+                        balance, account.getCurrency(), currency, opened));
+            }
+        }
+
+        BigDecimal moneyMarket = BigDecimal.ZERO;
+        for (Account account : accounts) {
+            if (account.getType() != AccountType.MONEY_MARKET || account.getInterest() == null) {
+                continue;
+            }
+            BigDecimal delta = accruedMoneyMarketInterest(account, end)
+                    .subtract(accruedMoneyMarketInterest(account, start));
+            if (delta.signum() != 0) {
+                moneyMarket = moneyMarket.add(exchangeRateService.convert(
+                        delta, account.getCurrency(), currency, end));
+            }
+        }
+
+        BigDecimal fx = closing.subtract(opening)
+                .subtract(income)
+                .subtract(interest)
+                .subtract(expenses)
+                .subtract(adjustments)
+                .subtract(newAccounts)
+                .subtract(moneyMarket);
+
+        return new NetWorthAttribution(currency, start, end,
+                AccountService.scaleMoney(opening), AccountService.scaleMoney(closing),
+                List.of(
+                        new AttributionComponent("opening", "Opening net worth",
+                                AccountService.scaleMoney(opening), "total"),
+                        new AttributionComponent("income", "Income",
+                                AccountService.scaleMoney(income), "positive"),
+                        new AttributionComponent("interest", "Interest",
+                                AccountService.scaleMoney(interest), "positive"),
+                        new AttributionComponent("expenses", "Expenses",
+                                AccountService.scaleMoney(expenses), "negative"),
+                        new AttributionComponent("moneyMarket", "Money-market accrual",
+                                AccountService.scaleMoney(moneyMarket), "positive"),
+                        new AttributionComponent("adjustments", "Adjustments",
+                                AccountService.scaleMoney(adjustments), "signed"),
+                        new AttributionComponent("newAccounts", "New accounts",
+                                AccountService.scaleMoney(newAccounts), "positive"),
+                        new AttributionComponent("fx", "FX and other",
+                                AccountService.scaleMoney(fx), "signed"),
+                        new AttributionComponent("closing", "Closing net worth",
+                                AccountService.scaleMoney(closing), "total")
+                ));
+    }
+
+    private BigDecimal netWorthOn(List<Account> accounts, Map<String, AccountLedger> ledgers,
+                                  List<ExchangeRate> rates, CurrencyCode currency, LocalDate date) {
+        Map<CurrencyCode, BigDecimal> usdRates = usdRatesAt(rates, date);
+        List<AccountBalance> balances = new ArrayList<>();
+        for (Account account : accounts) {
+            BigDecimal balance = ledgers.get(account.getId()).balanceAt(date);
+            if (balance.signum() != 0) {
+                balances.add(new AccountBalance(account.getCurrency(), balance));
+            }
+        }
+        return netWorthAt(balances, currency, usdRates, date);
     }
 
     private BigDecimal netWorthAt(List<AccountBalance> balances, CurrencyCode reporting,

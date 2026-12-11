@@ -1,13 +1,13 @@
-import { useEffect, useRef } from "react";
-import * as echarts from "echarts/core";
-import { BarChart, LineChart } from "echarts/charts";
-import { GridComponent, TooltipComponent } from "echarts/components";
-import { CanvasRenderer } from "echarts/renderers";
-import type { EChartsCoreOption } from "echarts/core";
-import { useTheme } from "../state/ThemeProvider";
+import { useCallback } from "react";
+import { EChart } from "./EChart";
+import type { EChartsCoreOption } from "../lib/echarts";
+import {
+  cumulativeValues,
+  formatCompact,
+  formatMoney,
+  type ChartTokens,
+} from "../lib/chartTokens";
 import type { Currency } from "../types";
-
-echarts.use([BarChart, LineChart, GridComponent, TooltipComponent, CanvasRenderer]);
 
 export interface IncomeSeries {
   label: string;
@@ -22,17 +22,6 @@ interface IncomeChartProps {
   currency: Currency;
 }
 
-interface ChartTokens {
-  paper: string;
-  paper2: string;
-  ink: string;
-  ink2: string;
-  ink3: string;
-  rule: string;
-  ruleStrong: string;
-  series: [string, string, string];
-}
-
 type TooltipRow = {
   color?: string;
   value?: number | string;
@@ -40,44 +29,7 @@ type TooltipRow = {
   axisValue?: string;
 };
 
-const moneyFormat = new Intl.NumberFormat("en-GB", { maximumFractionDigits: 0 });
-
-function formatMoney(value: number): string {
-  return moneyFormat.format(Math.round(value));
-}
-
-function compact(value: number): string {
-  const absolute = Math.abs(value);
-  if (absolute >= 1_000_000) {
-    return `${(value / 1_000_000).toFixed(absolute >= 10_000_000 ? 0 : 1)}m`;
-  }
-  if (absolute >= 1_000) {
-    return `${(value / 1_000).toFixed(absolute >= 10_000 ? 0 : 1)}k`;
-  }
-  return String(Math.round(value));
-}
-
-function cumulativeValues(values: number[]): number[] {
-  let sum = 0;
-  return values.map((value) => (sum += value));
-}
-
-function readTokens(): ChartTokens {
-  const css = getComputedStyle(document.documentElement);
-  const token = (name: string) => css.getPropertyValue(name).trim();
-  return {
-    paper: token("--paper"),
-    paper2: token("--paper-2"),
-    ink: token("--ink"),
-    ink2: token("--ink-2"),
-    ink3: token("--ink-3"),
-    rule: token("--rule"),
-    ruleStrong: token("--rule-strong"),
-    series: [token("--series-1"), token("--series-2"), token("--series-3")],
-  };
-}
-
-function chartOption(
+function incomeOption(
   months: string[],
   series: IncomeSeries[],
   isCumulative: boolean,
@@ -138,7 +90,7 @@ function chartOption(
         color: tokens.ink2,
         fontFamily: "IBM Plex Mono",
         fontSize: 10,
-        formatter: (value: number) => compact(value),
+        formatter: (value: number) => formatCompact(value),
       },
     },
     series: series.map((item, index) => {
@@ -177,35 +129,16 @@ function chartOption(
 }
 
 export function IncomeChart({ months, series, cumulative, currency }: IncomeChartProps) {
-  const hostRef = useRef<HTMLDivElement>(null);
-  const { theme } = useTheme();
-
-  useEffect(() => {
-    const host = hostRef.current;
-    if (!host) return;
-    if (host.clientWidth === 0 || host.clientHeight === 0) return;
-
-    const chart = echarts.init(host);
-    chart.setOption(chartOption(months, series, cumulative, currency, readTokens()));
-
-    const observer =
-      typeof ResizeObserver === "undefined"
-        ? null
-        : new ResizeObserver(() => chart.resize());
-    observer?.observe(host);
-
-    return () => {
-      observer?.disconnect();
-      chart.dispose();
-    };
-  }, [months, series, cumulative, currency, theme]);
+  const option = useCallback(
+    (tokens: ChartTokens) => incomeOption(months, series, cumulative, currency, tokens),
+    [months, series, cumulative, currency],
+  );
 
   return (
-    <div
-      ref={hostRef}
+    <EChart
+      option={option}
+      ariaLabel={`Expected income by month in ${currency}`}
       className="income-chart-host"
-      role="img"
-      aria-label={`Expected income by month in ${currency}`}
     />
   );
 }

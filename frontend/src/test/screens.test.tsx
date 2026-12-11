@@ -18,6 +18,7 @@ const SCREENS = [
   { path: "/", heading: "Overview" },
   { path: "/transactions", heading: "Transactions" },
   { path: "/income", heading: "Income" },
+  { path: "/analytics", heading: "Analytics" },
   { path: "/accounts", heading: "Accounts" },
   { path: "/deposit", heading: "Commercial Bank · 12 months" },
   { path: "/categories", heading: "Categories" },

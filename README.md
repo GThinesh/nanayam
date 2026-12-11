@@ -4,7 +4,7 @@ Personal finance for a single user holding assets in SEK, LKR, and USD. Spring B
 
 ## Status
 
-The backend and SPA run against MongoDB, deployed on a Raspberry Pi and served through an existing Cloudflare tunnel. Production is a single Spring Boot unit: `frontend/dist` is embedded in the jar, Spring serves the SPA with client-route fallback, and one container provides both UI and API. 67 backend tests and 50 frontend tests pass. GitHub Actions builds, tests, and publishes a `linux/arm64` image to GHCR on every push to `main`; run `deploy/pi/update.ps1` to apply the published image on the Pi.
+The backend and SPA run against MongoDB, deployed on a Raspberry Pi and served through an existing Cloudflare tunnel. Production is a single Spring Boot unit: `frontend/dist` is embedded in the jar, Spring serves the SPA with client-route fallback, and one container provides both UI and API. 68 backend tests and 56 frontend tests pass. GitHub Actions builds, tests, and publishes a `linux/arm64` image to GHCR on every push to `main`; run `deploy/pi/update.ps1` to apply the published image on the Pi.
 
 ## Layout
 
