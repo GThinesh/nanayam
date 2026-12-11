@@ -2,29 +2,29 @@ services:
   mongo:
     image: mongo:8
     restart: unless-stopped
-    ports:
-      - "27017:27017"
+    command: ["--wiredTigerCacheSizeGB", "0.25"]
     volumes:
       - mongo-data:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
 
-  backend:
-    build: ./backend
+  app:
+    image: ghcr.io/gthinesh/nanayam:${NANAYAM_TAG:-latest}
     restart: unless-stopped
     environment:
       MONGODB_URI: mongodb://mongo:27017/nanayam
-      TZ: Europe/Stockholm
+      PORT: "8080"
+      COOKIE_SECURE: "false"
+      APP_TIMEZONE: Europe/Stockholm
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx256m -XX:MaxMetaspaceSize=128m -XX:+ExitOnOutOfMemoryError"
     ports:
-      - "8080:8080"
+      - "8098:8080"
     depends_on:
-      - mongo
-
-  frontend:
-    build: ./frontend
-    restart: unless-stopped
-    ports:
-      - "8081:80"
-    depends_on:
-      - backend
+      mongo:
+        condition: service_healthy
 
 volumes:
   mongo-data:

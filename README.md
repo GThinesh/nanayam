@@ -4,15 +4,17 @@ Personal finance for a single user holding assets in SEK, LKR, and USD. Spring B
 
 ## Status
 
-The backend and SPA run against MongoDB. The backend builds and 40 tests pass, the frontend builds and 31 tests pass, and every screen reads live data. The SPA signs in with the single vault password, lists and creates accounts (savings, checking, money market, fixed deposit), records transactions, manages categories, shows fixed-deposit accrual, and writes display settings. Docker Compose is included but was not run here, and no deployment was performed.
+The backend and SPA run against MongoDB, deployed on a Raspberry Pi and served through an existing Cloudflare tunnel. Production is a single Spring Boot unit: `frontend/dist` is embedded in the jar, Spring serves the SPA with client-route fallback, and one container provides both UI and API. 43 backend tests and 35 frontend tests pass. GitHub Actions builds, tests, and publishes a `linux/arm64` image to GHCR on every push to `main`; the Pi pulls it on a one-minute cron only when the image changes.
 
 ## Layout
 
-- `backend/` Spring Boot 4.2 on Java 17, Maven
+- `backend/` Spring Boot 4.2 on Java 17, Maven; embeds `frontend/dist` at package time
 - `frontend/` React 19 and Vite 8, TypeScript, Vitest
 - `docs/data-model.html` ER diagram and data model
 - `docs/design/` approved static design templates and four palettes
-- `docker-compose.yml` MongoDB, backend, frontend
+- `deploy/pi/` Pi Compose stack, redeploy script, pull script, and runbook
+- `.github/workflows/build.yml` CI: test, package, build arm64 image, push to GHCR
+- `docker-compose.yml` run the published image with MongoDB locally
 
 ## Run locally
 
