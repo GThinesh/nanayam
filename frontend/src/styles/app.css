@@ -536,6 +536,81 @@ h1 {
   outline-offset: 1px;
 }
 
+.combo { position: relative; }
+.combo input { padding-right: 28px; }
+
+.combo-clear {
+  position: absolute;
+  top: 50%;
+  right: 6px;
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ink-3);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.combo-clear:hover { background: var(--paper-3); color: var(--ink); }
+
+.combo-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  max-height: 220px;
+  overflow: auto;
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+  background: var(--paper);
+  border: 1px solid var(--rule-strong);
+  border-radius: 2px;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.16);
+}
+
+.combo-option {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 9px;
+  border-radius: 2px;
+  font-size: 13.5px;
+  cursor: pointer;
+}
+
+.combo-option.active,
+.combo-option:hover { background: var(--blue-wash); }
+
+.combo-country {
+  font-family: var(--mono);
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  color: var(--ink-3);
+}
+
+.combo-empty { padding: 7px 9px; font-size: 12px; color: var(--ink-3); }
+.combo-error { color: var(--red); }
+
+.org-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 64px 120px;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--rule);
+}
+
+.org-list > .org-row:last-child { border-bottom: 0; }
+.org-row[data-archived] { opacity: 0.7; }
+
 .amount-input {
   display: flex;
   border: 1px solid var(--rule-strong);

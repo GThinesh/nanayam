@@ -6,6 +6,7 @@ import {
   type AccountRecord,
 } from "../api/client";
 import { PageHeader } from "../components/PageHeader";
+import { OrganisationPicker } from "../components/OrganisationPicker";
 import {
   accountStatusLabel,
   accountTypeLabel,
@@ -24,7 +25,8 @@ const ACCOUNT_TYPES: readonly AccountType[] = [
 
 interface AccountFormState {
   name: string;
-  institution: string;
+  organisationId: string;
+  organisationName: string;
   type: AccountType;
   currency: Currency;
   openingBalance: string;
@@ -45,7 +47,8 @@ function todayIso(): string {
 function emptyForm(): AccountFormState {
   return {
     name: "",
-    institution: "",
+    organisationId: "",
+    organisationName: "",
     type: "SAVINGS",
     currency: "SEK",
     openingBalance: "0",
@@ -68,7 +71,7 @@ function messageFor(error: unknown): string {
 function buildAccountInput(form: AccountFormState): AccountInput {
   const input: AccountInput = {
     name: form.name.trim(),
-    institution: form.institution.trim() || undefined,
+    organisationId: form.organisationId || undefined,
     type: form.type,
     currency: form.currency,
     openingBalance: Number(form.openingBalance),
@@ -100,7 +103,7 @@ function buildAccountInput(form: AccountFormState): AccountInput {
 function toAccountInput(account: AccountRecord, status: AccountStatus): AccountInput {
   const input: AccountInput = {
     name: account.name,
-    institution: account.institution,
+    organisationId: account.organisationId,
     type: account.type,
     currency: account.currency,
     openingBalance: account.openingBalance,
@@ -274,7 +277,7 @@ export function Accounts() {
                   <tr key={account.id}>
                     <td>
                       <div className="acct-name">{account.name}</div>
-                      <div className="acct-sub">{account.institution ?? "—"}</div>
+                      <div className="acct-sub">{account.organisationName ?? "—"}</div>
                     </td>
                     <td className="hide-sm">
                       <span className={typeChipClass(account.type)}>
@@ -345,12 +348,16 @@ export function Accounts() {
               </div>
 
               <div className="field">
-                <label htmlFor={`${ids}-institution`}>Institution</label>
-                <input
+                <label htmlFor={`${ids}-institution`}>Organisation</label>
+                <OrganisationPicker
                   id={`${ids}-institution`}
-                  value={form.institution}
-                  onChange={(event) => updateField("institution", event.target.value)}
+                  value={form.organisationId}
+                  valueName={form.organisationName}
+                  onChange={(organisationId, organisationName) =>
+                    setForm((current) => ({ ...current, organisationId, organisationName }))
+                  }
                 />
+                <span className="field-hint">Pick an existing organisation or type a new name.</span>
               </div>
 
               <div className="field">

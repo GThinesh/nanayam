@@ -156,7 +156,7 @@ export function FixedDeposit() {
   const elapsedDays = Math.round(totalDays * progress);
   const termMonths = monthsBetween(terms.startDate, terms.endDate);
   const schedule = scheduleFor(terms, linkedName);
-  const title = `${deposit.institution ?? deposit.name} · ${termMonths} months`;
+  const title = `${deposit.organisationName ?? deposit.name} · ${termMonths} months`;
 
   function handleSelect(id: string) {
     const next = new URLSearchParams(searchParams);

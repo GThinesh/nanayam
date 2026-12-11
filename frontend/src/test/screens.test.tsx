@@ -20,6 +20,7 @@ const SCREENS = [
   { path: "/accounts", heading: "Accounts" },
   { path: "/deposit", heading: "Commercial Bank · 12 months" },
   { path: "/categories", heading: "Categories" },
+  { path: "/organisations", heading: "Organisations" },
   { path: "/settings", heading: "Settings" },
 ];
 

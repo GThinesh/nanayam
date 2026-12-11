@@ -13,6 +13,7 @@ import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDate;
@@ -55,7 +56,7 @@ public final class Requests {
 
     public record AccountRequest(
             @NotBlank String name,
-            String institution,
+            String organisationId,
             @NotNull AccountType type,
             @NotNull CurrencyCode currency,
             @NotNull @DecimalMin("0.0") BigDecimal openingBalance,
@@ -87,6 +88,13 @@ public final class Requests {
             String parentId,
             Boolean archived,
             Integer sortOrder) {
+    }
+
+    public record OrganisationRequest(
+            @NotBlank @Size(max = 120) String name,
+            @Pattern(regexp = "^\\s*$|^[A-Za-z]{2}$", message = "Country must be a two-letter code")
+            String country,
+            Boolean archived) {
     }
 
     public record RecurringTemplateRequest(

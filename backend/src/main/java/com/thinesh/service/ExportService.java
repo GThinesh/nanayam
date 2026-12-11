@@ -9,6 +9,7 @@ import com.thinesh.repository.AppSettingsRepository;
 import com.thinesh.repository.AuditEventRepository;
 import com.thinesh.repository.CategoryRepository;
 import com.thinesh.repository.ExchangeRateRepository;
+import com.thinesh.repository.OrganisationRepository;
 import com.thinesh.repository.RecurringTemplateRepository;
 import com.thinesh.repository.TransactionRepository;
 import java.time.Clock;
@@ -25,6 +26,7 @@ public class ExportService {
     private final AccountRepository accountRepository;
     private final TransactionRepository transactionRepository;
     private final CategoryRepository categoryRepository;
+    private final OrganisationRepository organisationRepository;
     private final RecurringTemplateRepository templateRepository;
     private final ExchangeRateRepository exchangeRateRepository;
     private final AuditEventRepository auditEventRepository;
@@ -32,7 +34,7 @@ public class ExportService {
     private final Clock clock;
 
     public ExportService(AccountRepository accountRepository, TransactionRepository transactionRepository,
-                         CategoryRepository categoryRepository,
+                         CategoryRepository categoryRepository, OrganisationRepository organisationRepository,
                          RecurringTemplateRepository templateRepository,
                          ExchangeRateRepository exchangeRateRepository,
                          AuditEventRepository auditEventRepository,
@@ -40,6 +42,7 @@ public class ExportService {
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
         this.categoryRepository = categoryRepository;
+        this.organisationRepository = organisationRepository;
         this.templateRepository = templateRepository;
         this.exchangeRateRepository = exchangeRateRepository;
         this.auditEventRepository = auditEventRepository;
@@ -52,6 +55,7 @@ public class ExportService {
         Map<String, Object> export = new LinkedHashMap<>();
         export.put("exportedAt", Instant.now(clock));
         export.put("accounts", accountRepository.findAll());
+        export.put("organisations", organisationRepository.findAll());
         export.put("transactions", transactionRepository.findAllByOrderByDateAsc());
         export.put("categories", categoryRepository.findAllByOrderBySortOrderAsc());
         export.put("recurringTemplates", templateRepository.findAllByOrderByStartDateAsc());

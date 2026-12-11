@@ -7,7 +7,7 @@ import com.thinesh.domain.CurrencyCode;
 import java.util.List;
 import org.springframework.data.mongodb.repository.MongoRepository;
 
-public interface AccountRepository extends MongoRepository<Account, String> {
+public interface AccountRepository extends MongoRepository<Account, String>, AccountLegacyRepository {
 
     List<Account> findByStatusOrderByCreatedAtAsc(AccountStatus status);
 
@@ -18,4 +18,8 @@ public interface AccountRepository extends MongoRepository<Account, String> {
     List<Account> findByStatus(AccountStatus status);
 
     List<Account> findByType(AccountType type);
+
+    List<Account> findByOrganisationId(String organisationId);
+
+    long countByOrganisationId(String organisationId);
 }

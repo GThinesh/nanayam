@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.Instant;
 import java.time.LocalDate;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.annotation.Transient;
 import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -15,7 +16,10 @@ public class Account {
     @Id
     private String id;
     private String name;
-    private String institution;
+    @Indexed(name = "account_organisation")
+    private String organisationId;
+    @Transient
+    private String organisationName;
     private AccountType type;
     @Indexed(name = "account_currency")
     private CurrencyCode currency;
@@ -31,13 +35,13 @@ public class Account {
     public Account() {
     }
 
-    public Account(String id, String name, String institution, AccountType type, CurrencyCode currency,
+    public Account(String id, String name, String organisationId, AccountType type, CurrencyCode currency,
                    BigDecimal openingBalance, LocalDate openingDate, AccountStatus status,
                    DepositTerms deposit, InterestTerms interest, String notes,
                    Instant createdAt, Instant updatedAt) {
         this.id = id;
         this.name = name;
-        this.institution = institution;
+        this.organisationId = organisationId;
         this.type = type;
         this.currency = currency;
         this.openingBalance = openingBalance;
@@ -66,12 +70,20 @@ public class Account {
         this.name = name;
     }
 
-    public String getInstitution() {
-        return institution;
+    public String getOrganisationId() {
+        return organisationId;
     }
 
-    public void setInstitution(String institution) {
-        this.institution = institution;
+    public void setOrganisationId(String organisationId) {
+        this.organisationId = organisationId;
+    }
+
+    public String getOrganisationName() {
+        return organisationName;
+    }
+
+    public void setOrganisationName(String organisationName) {
+        this.organisationName = organisationName;
     }
 
     public AccountType getType() {

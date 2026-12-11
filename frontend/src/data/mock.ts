@@ -24,7 +24,8 @@ export const MOCK_ACCOUNTS: Account[] = [
   {
     id: "swedbank",
     name: "Swedbank Everyday",
-    institution: "Swedbank",
+    organisationId: "swedbank-org",
+    organisationName: "Swedbank",
     type: "SAVINGS",
     currency: "SEK",
     openingBalance: 30000,
@@ -40,7 +41,8 @@ export const MOCK_ACCOUNTS: Account[] = [
   {
     id: "commercial",
     name: "Commercial Bank Savings",
-    institution: "Commercial Bank",
+    organisationId: "commercial-org",
+    organisationName: "Commercial Bank",
     type: "SAVINGS",
     currency: "LKR",
     openingBalance: 150000,
@@ -56,7 +58,8 @@ export const MOCK_ACCOUNTS: Account[] = [
   {
     id: "commercial-fd",
     name: "Commercial Bank Fixed Deposit",
-    institution: "Commercial Bank",
+    organisationId: "commercial-org",
+    organisationName: "Commercial Bank",
     type: "FIXED_DEPOSIT",
     currency: "LKR",
     openingBalance: 1250000,
@@ -73,7 +76,8 @@ export const MOCK_ACCOUNTS: Account[] = [
   {
     id: "wise",
     name: "Wise USD",
-    institution: "Wise",
+    organisationId: "wise-org",
+    organisationName: "Wise",
     type: "SAVINGS",
     currency: "USD",
     openingBalance: 800,
@@ -89,7 +93,8 @@ export const MOCK_ACCOUNTS: Account[] = [
   {
     id: "cash",
     name: "Cash",
-    institution: "Wallet",
+    organisationId: "wallet-org",
+    organisationName: "Wallet",
     type: "CHECKING",
     currency: "SEK",
     openingBalance: 0,

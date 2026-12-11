@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { Link } from "react-router-dom";
 import { api, type AuditEventRecord } from "../api/client";
 import { PageHeader } from "../components/PageHeader";
 import { ThemePicker } from "../components/ThemePicker";
@@ -332,6 +333,17 @@ export function Settings() {
                   </option>
                 ))}
               </select>
+            </SettingRow>
+          </SettingBlock>
+
+          <SettingBlock
+            title="Organisations"
+            description="Banks and institutions accounts can reference, with an optional country."
+          >
+            <SettingRow label="Manage organisations" hint="Add, rename, archive, and restore">
+              <Link className="btn small" to="/organisations">
+                Open
+              </Link>
             </SettingRow>
           </SettingBlock>
 

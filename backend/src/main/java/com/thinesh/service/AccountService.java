@@ -26,6 +26,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 import org.springframework.stereotype.Service;
 
@@ -36,44 +37,48 @@ public class AccountService {
     private final TransactionRepository transactionRepository;
     private final RecurringTemplateRepository templateRepository;
     private final BalanceService balanceService;
+    private final OrganisationService organisationService;
     private final AuditService auditService;
     private final Clock clock;
 
     public AccountService(AccountRepository accountRepository, TransactionRepository transactionRepository,
                           RecurringTemplateRepository templateRepository, BalanceService balanceService,
-                          AuditService auditService, Clock clock) {
+                          OrganisationService organisationService, AuditService auditService, Clock clock) {
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
         this.templateRepository = templateRepository;
         this.balanceService = balanceService;
+        this.organisationService = organisationService;
         this.auditService = auditService;
         this.clock = clock;
     }
 
     public List<Account> list(AccountStatus status, AccountType type, CurrencyCode currency) {
+        Map<String, String> organisationNames = organisationService.nameById();
         return accountRepository.findAll().stream()
                 .filter(account -> status == null || account.getStatus() == status)
                 .filter(account -> type == null || account.getType() == type)
                 .filter(account -> currency == null || account.getCurrency() == currency)
                 .sorted(Comparator.comparing(Account::getName, Comparator.nullsLast(String::compareToIgnoreCase)))
+                .map(account -> withOrganisationName(account, organisationNames))
                 .toList();
     }
 
     public Account get(String id) {
-        return accountRepository.findById(id)
-                .orElseThrow(() -> ApiException.notFound("Account not found: " + id));
+        return withOrganisationName(accountRepository.findById(id)
+                .orElseThrow(() -> ApiException.notFound("Account not found: " + id)));
     }
 
     public Account create(AccountRequest request) {
         String id = UUID.randomUUID().toString();
-        Account account = buildAccount(id, Instant.now(clock), request);
+        Account account = buildAccount(id, Instant.now(clock), request, null);
         Account saved = accountRepository.save(account);
         auditService.record(AuditEntityType.ACCOUNT, id, AuditAction.CREATE, List.of(
                 AuditService.change("name", null, saved.getName()),
                 AuditService.change("type", null, saved.getType()),
                 AuditService.change("currency", null, saved.getCurrency()),
                 AuditService.change("openingBalance", null, saved.getOpeningBalance())));
-        return saved;
+        return withOrganisationName(saved);
     }
 
     public Account update(String id, AccountRequest request) {
@@ -92,7 +97,7 @@ public class AccountService {
             updated = updateMatured(existing, request);
         } else {
             AccountRequest effective = withExistingTermsWhenOmitted(existing, request);
-            updated = buildAccount(id, existing.getCreatedAt(), effective);
+            updated = buildAccount(id, existing.getCreatedAt(), effective, existing.getOrganisationId());
         }
 
         Account saved = accountRepository.save(updated);
@@ -102,7 +107,7 @@ public class AccountService {
                 AuditService.change("currency", existing.getCurrency(), saved.getCurrency()),
                 AuditService.change("openingBalance", existing.getOpeningBalance(), saved.getOpeningBalance()),
                 AuditService.change("status", existing.getStatus(), saved.getStatus())));
-        return saved;
+        return withOrganisationName(saved);
     }
 
     public void delete(String id) {
@@ -140,7 +145,8 @@ public class AccountService {
         if (request.deposit() != null && !sameTerms(request.deposit(), existing.getDeposit())) {
             throw ApiException.conflict("Deposit terms are frozen after maturity");
         }
-        return new Account(existing.getId(), request.name().trim(), trimToNull(request.institution()),
+        return new Account(existing.getId(), request.name().trim(),
+                resolveOrganisationId(request.organisationId(), existing.getOrganisationId()),
                 AccountType.FIXED_DEPOSIT, existing.getCurrency(), existing.getOpeningBalance(),
                 existing.getOpeningDate(),
                 request.status() != null ? request.status() : existing.getStatus(),
@@ -158,14 +164,15 @@ public class AccountService {
         if (!carryDeposit && !carryInterest) {
             return request;
         }
-        return new AccountRequest(request.name(), request.institution(), request.type(), request.currency(),
+        return new AccountRequest(request.name(), request.organisationId(), request.type(), request.currency(),
                 request.openingBalance(), request.openingDate(), request.status(),
                 carryDeposit ? toDepositRequest(existing.getDeposit()) : request.deposit(),
                 carryInterest ? toInterestRequest(existing.getInterest()) : request.interest(),
                 request.notes());
     }
 
-    private Account buildAccount(String id, Instant createdAt, AccountRequest request) {
+    private Account buildAccount(String id, Instant createdAt, AccountRequest request,
+                                 String existingOrganisationId) {
         if (request.type() == AccountType.FIXED_DEPOSIT && request.deposit() == null) {
             throw ApiException.badRequest("Fixed deposits require deposit terms");
         }
@@ -185,7 +192,8 @@ public class AccountService {
         InterestTerms interest = request.type() == AccountType.MONEY_MARKET
                 ? buildInterest(request)
                 : null;
-        return new Account(id, request.name().trim(), trimToNull(request.institution()), request.type(),
+        return new Account(id, request.name().trim(),
+                resolveOrganisationId(request.organisationId(), existingOrganisationId), request.type(),
                 request.currency(), openingBalance, request.openingDate(),
                 request.status() != null ? request.status() : AccountStatus.ACTIVE,
                 deposit, interest, trimToNull(request.notes()), createdAt, Instant.now(clock));
@@ -327,6 +335,31 @@ public class AccountService {
         }
         String trimmed = value.trim();
         return trimmed.isEmpty() ? null : trimmed;
+    }
+
+    private String resolveOrganisationId(String organisationId, String existingOrganisationId) {
+        if (organisationId == null || organisationId.isBlank()) {
+            return null;
+        }
+        String trimmed = organisationId.trim();
+        if (trimmed.equals(existingOrganisationId)) {
+            return existingOrganisationId;
+        }
+        return organisationService.requireAssignable(trimmed).getId();
+    }
+
+    private Account withOrganisationName(Account account) {
+        if (account.getOrganisationId() != null) {
+            account.setOrganisationName(organisationService.nameOf(account.getOrganisationId()));
+        }
+        return account;
+    }
+
+    private static Account withOrganisationName(Account account, Map<String, String> organisationNames) {
+        if (account.getOrganisationId() != null) {
+            account.setOrganisationName(organisationNames.get(account.getOrganisationId()));
+        }
+        return account;
     }
 
     static List<String> emptyIfNull(List<String> values) {

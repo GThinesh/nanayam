@@ -175,16 +175,24 @@ erDiagram
         string passwordHash
         string defaultDisplayCurrency
         bool categoriesSeeded
+        bool organisationsMigrated
     }
     SESSION {
         string id PK
         string tokenHash
         datetime expiresAt
     }
+    ORGANISATION {
+        string id PK
+        string name
+        string normalizedName "unique lookup key"
+        string country "ISO 3166-1 alpha-2, optional"
+        bool archived
+    }
     ACCOUNT {
         string id PK
         string name
-        string institution
+        string organisationId FK
         string type "SAVINGS | CHECKING | MONEY_MARKET | FIXED_DEPOSIT"
         string currency "SEK | LKR | USD"
         decimal openingBalance
@@ -264,6 +272,7 @@ erDiagram
         string action
     }
 
+    ORGANISATION ||--o{ ACCOUNT : "referenced by"
     ACCOUNT ||--o| DEPOSIT_TERMS : "subtype when FIXED_DEPOSIT"
     ACCOUNT ||--o| INTEREST_TERMS : "subtype when MONEY_MARKET"
     ACCOUNT ||--o{ DEPOSIT_TERMS : "payout target"
@@ -288,12 +297,26 @@ erDiagram
     <div class="grid">
 
       <article class="entity">
+        <header><h3>organisations</h3><span class="tag">collection</span></header>
+        <table>
+          <tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+          <tr><td class="f">id</td><td class="t">String</td><td class="n">UUID</td></tr>
+          <tr><td class="f">name</td><td class="t">String</td><td class="n">display name, e.g. "Commercial Bank"</td></tr>
+          <tr><td class="f">normalizedName</td><td class="t">String</td><td class="n">unique; lowercased, trimmed, whitespace collapsed</td></tr>
+          <tr><td class="f">country</td><td class="t">String?</td><td class="n">ISO 3166-1 alpha-2, e.g. "LK"</td></tr>
+          <tr><td class="f">archived</td><td class="t">boolean</td><td class="n">hidden from the picker; existing accounts still resolve it</td></tr>
+          <tr><td class="f">createdAt / updatedAt</td><td class="t">Instant</td><td class="n"></td></tr>
+        </table>
+        <p class="foot"><b>One row per institution.</b> Accounts reference it by id, so a rename reaches every account. The first boot migrates the old free-text <code class="inline">accounts.institution</code>, merging case and whitespace variants, then sets <code class="inline">app_settings.organisationsMigrated</code> so it never repeats.</p>
+      </article>
+
+      <article class="entity">
         <header><h3>accounts</h3><span class="tag">collection</span></header>
         <table>
           <tr><th>Field</th><th>Type</th><th>Notes</th></tr>
           <tr><td class="f">id</td><td class="t">String</td><td class="n">UUID</td></tr>
           <tr><td class="f">name</td><td class="t">String</td><td class="n">e.g. "Swedbank Savings"</td></tr>
-          <tr><td class="f">institution</td><td class="t">String?</td><td class="n">free text, e.g. "Commercial Bank"</td></tr>
+          <tr><td class="f">organisationId</td><td class="t">String?</td><td class="n">FK to organisations; the display name is computed</td></tr>
           <tr><td class="f">type</td><td class="t">enum</td><td class="n">SAVINGS · CHECKING · MONEY_MARKET · FIXED_DEPOSIT</td></tr>
           <tr><td class="f">currency</td><td class="t">enum</td><td class="n">SEK · LKR · USD, exactly one</td></tr>
           <tr><td class="f">openingBalance</td><td class="t">Decimal</td><td class="n">as of openingDate</td></tr>
@@ -533,7 +556,8 @@ maturity payout (endDate):
 
       <div class="rule">
         <h3>Indexes</h3>
-        <pre class="formula">accounts              { type, status } · { currency }
+        <pre class="formula">accounts              { type, status } · { currency } · { organisationId }
+organisations         { normalizedName } UNIQUE
 transactions          { accountId, date } · { toAccountId, date } · { categoryId, date }
                       { date } · { recurringTemplateId, periodKey } UNIQUE SPARSE
 recurring_templates   { active, startDate }
@@ -582,6 +606,7 @@ audit_events          { entityType, entityId, at: -1 }</pre>
       <li>Balances derived; adjustments are transactions; negative balances allowed but flagged.</li>
       <li>Recurring templates materialize idempotently; future projection on the chart only.</li>
       <li>Categories: two levels, typed (income / expense / transfer), seeded starter set, budgets deferred.</li>
+      <li>Organisations (institutions) are normalised once; accounts reference them by id, existing free text migrates on first boot, and case/whitespace variants merge.</li>
       <li>Reporting currency defaults to SEK with a toggle to LKR or USD; preference persisted.</li>
       <li>Net-worth history converts each point at that date's rate (includes FX effect).</li>
       <li>v1 screens: dashboard, transactions, account detail, categories, settings.</li>

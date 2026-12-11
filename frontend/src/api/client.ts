@@ -6,6 +6,7 @@ import type {
   CategoryKind,
   Currency,
   ExchangeRate,
+  Organisation,
   RecurringTemplate,
   Transaction,
   TransactionType,
@@ -132,7 +133,7 @@ export interface InterestInput {
 
 export interface AccountInput {
   name: string;
-  institution?: string;
+  organisationId?: string;
   type: AccountType;
   currency: Currency;
   openingBalance: number;
@@ -174,6 +175,12 @@ export interface CategoryInput {
   parentId?: string;
   archived?: boolean;
   sortOrder?: number;
+}
+
+export interface OrganisationInput {
+  name: string;
+  country?: string;
+  archived?: boolean;
 }
 
 export interface RecurringTemplateInput {
@@ -388,6 +395,25 @@ export const api = {
       }),
     remove: (id: string) =>
       request<void>(`/api/categories/${encodeURIComponent(id)}`, { method: "DELETE" }),
+  },
+
+  organisations: {
+    list: (includeArchived = false, signal?: AbortSignal) =>
+      request<Organisation[]>(
+        `/api/organisations${queryString({
+          includeArchived: includeArchived ? true : undefined,
+        })}`,
+        { signal },
+      ),
+    create: (input: OrganisationInput) =>
+      request<Organisation>("/api/organisations", { method: "POST", body: input }),
+    update: (id: string, input: OrganisationInput) =>
+      request<Organisation>(`/api/organisations/${encodeURIComponent(id)}`, {
+        method: "PUT",
+        body: input,
+      }),
+    remove: (id: string) =>
+      request<void>(`/api/organisations/${encodeURIComponent(id)}`, { method: "DELETE" }),
   },
 
   recurringTemplates: {

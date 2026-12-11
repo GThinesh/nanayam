@@ -13,6 +13,7 @@ public class AppSettings {
     private String passwordHash;
     private CurrencyCode defaultDisplayCurrency;
     private boolean categoriesSeeded;
+    private boolean organisationsMigrated;
 
     public AppSettings() {
     }
@@ -54,5 +55,13 @@ public class AppSettings {
 
     public void setCategoriesSeeded(boolean categoriesSeeded) {
         this.categoriesSeeded = categoriesSeeded;
+    }
+
+    public boolean isOrganisationsMigrated() {
+        return organisationsMigrated;
+    }
+
+    public void setOrganisationsMigrated(boolean organisationsMigrated) {
+        this.organisationsMigrated = organisationsMigrated;
     }
 }

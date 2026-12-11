@@ -5,6 +5,7 @@ import { Categories } from "./pages/Categories";
 import { FixedDeposit } from "./pages/FixedDeposit";
 import { Recurring } from "./pages/Recurring";
 import { Login } from "./pages/Login";
+import { Organisations } from "./pages/Organisations";
 import { Overview } from "./pages/Overview";
 import { Settings } from "./pages/Settings";
 import { Transactions } from "./pages/Transactions";
@@ -30,6 +31,7 @@ function AuthenticatedApp({ me }: { me: Me }) {
                 <Route path="accounts" element={<Accounts />} />
                 <Route path="deposit" element={<FixedDeposit />} />
                 <Route path="categories" element={<Categories />} />
+                <Route path="organisations" element={<Organisations />} />
                 <Route path="settings" element={<Settings />} />
                 <Route path="*" element={<Navigate to="/" replace />} />
               </Route>

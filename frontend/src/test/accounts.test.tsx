@@ -31,7 +31,8 @@ function renderAccounts() {
 const SAVINGS = account({
   id: "savings",
   name: "Swedbank Everyday",
-  institution: "Swedbank",
+  organisationId: "swedbank-org",
+  organisationName: "Swedbank",
 });
 
 describe("accounts", () => {
@@ -184,6 +185,74 @@ describe("accounts", () => {
         currency: "SEK",
         status: "ARCHIVED",
       }),
+    );
+  });
+
+  it("links the account to a selected organisation", async () => {
+    vi.mocked(api.accounts.list).mockResolvedValue([]);
+    const user = userEvent.setup();
+    renderAccounts();
+    await screen.findByRole("heading", { level: 1, name: "Accounts" });
+
+    await user.type(screen.getByLabelText("Name"), "Everyday");
+    await user.type(screen.getByLabelText("Organisation"), "Swe");
+    await user.click(screen.getByRole("option", { name: /Swedbank/ }));
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+
+    expect(api.accounts.create).toHaveBeenCalledWith(
+      expect.objectContaining({ name: "Everyday", organisationId: "swedbank-org" }),
+    );
+  });
+
+  it("creates a new organisation inline and links it", async () => {
+    vi.mocked(api.accounts.list).mockResolvedValue([]);
+    const user = userEvent.setup();
+    renderAccounts();
+    await screen.findByRole("heading", { level: 1, name: "Accounts" });
+
+    await user.type(screen.getByLabelText("Name"), "Fresh account");
+    await user.type(screen.getByLabelText("Organisation"), "Newbank");
+    await user.click(screen.getByRole("option", { name: "Create “Newbank”" }));
+
+    expect(api.organisations.create).toHaveBeenCalledWith({ name: "Newbank" });
+
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+    expect(api.accounts.create).toHaveBeenCalledWith(
+      expect.objectContaining({ organisationId: "organisation-new" }),
+    );
+  });
+
+  it("selects the first filtered organisation with Enter", async () => {
+    vi.mocked(api.accounts.list).mockResolvedValue([]);
+    const user = userEvent.setup();
+    renderAccounts();
+    await screen.findByRole("heading", { level: 1, name: "Accounts" });
+
+    await user.type(screen.getByLabelText("Name"), "Everyday");
+    await user.type(screen.getByLabelText("Organisation"), "Swe");
+    await user.keyboard("{Enter}");
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+
+    expect(api.accounts.create).toHaveBeenCalledWith(
+      expect.objectContaining({ organisationId: "swedbank-org" }),
+    );
+  });
+
+  it("matches organisation names with collapsed whitespace", async () => {
+    vi.mocked(api.accounts.list).mockResolvedValue([]);
+    const user = userEvent.setup();
+    renderAccounts();
+    await screen.findByRole("heading", { level: 1, name: "Accounts" });
+
+    await user.type(screen.getByLabelText("Organisation"), "Commercial  Bank");
+    expect(screen.queryByText(/Create “/)).not.toBeInTheDocument();
+    await user.click(screen.getByRole("option", { name: /Commercial Bank/ }));
+
+    await user.type(screen.getByLabelText("Name"), "Everyday");
+    await user.click(screen.getByRole("button", { name: "Create account" }));
+
+    expect(api.accounts.create).toHaveBeenCalledWith(
+      expect.objectContaining({ organisationId: "commercial-org" }),
     );
   });
 });

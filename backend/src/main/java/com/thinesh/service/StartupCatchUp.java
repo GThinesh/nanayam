@@ -18,21 +18,24 @@ public class StartupCatchUp implements ApplicationRunner {
     private final RecurringService recurringService;
     private final DepositService depositService;
     private final ExchangeRateService exchangeRateService;
+    private final OrganisationService organisationService;
     private final Clock clock;
 
     public StartupCatchUp(CategoryService categoryService, RecurringService recurringService,
                           DepositService depositService, ExchangeRateService exchangeRateService,
-                          Clock clock) {
+                          OrganisationService organisationService, Clock clock) {
         this.categoryService = categoryService;
         this.recurringService = recurringService;
         this.depositService = depositService;
         this.exchangeRateService = exchangeRateService;
+        this.organisationService = organisationService;
         this.clock = clock;
     }
 
     @Override
     public void run(ApplicationArguments args) {
         LocalDate today = LocalDate.now(clock);
+        attempt("organisation migration", organisationService::migrateLegacyInstitutions);
         attempt("category seed", categoryService::seedDefaults);
         attempt("fixed-deposit maturity", () -> depositService.matureDue(today));
         attempt("recurring generation", () -> recurringService.generate(today));

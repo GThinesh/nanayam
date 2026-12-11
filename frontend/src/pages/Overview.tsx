@@ -48,7 +48,7 @@ function statusChipClass(account: AccountRecord): string {
 
 function accountSubtitle(account: AccountRecord): string {
   const typeLabel = accountTypeLabel(account.type).toLowerCase();
-  return account.institution ? `${account.institution} · ${typeLabel}` : typeLabel;
+  return account.organisationName ? `${account.organisationName} · ${typeLabel}` : typeLabel;
 }
 
 function signedPercent(value: number): string {

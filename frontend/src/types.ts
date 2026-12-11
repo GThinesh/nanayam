@@ -37,7 +37,8 @@ export interface InterestTerms {
 export interface Account {
   id: string;
   name: string;
-  institution?: string;
+  organisationId?: string;
+  organisationName?: string;
   type: AccountType;
   currency: Currency;
   openingBalance: number;
@@ -52,6 +53,15 @@ export interface Account {
   typeLabel?: string;
   statusLabel?: string;
   maturityLabel?: string;
+}
+
+export interface Organisation {
+  id: string;
+  name: string;
+  country?: string;
+  archived: boolean;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 export interface Transaction {

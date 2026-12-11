@@ -16,6 +16,7 @@ import type {
   MessageResult,
   NetWorthQuery,
   NetWorthSeries,
+  OrganisationInput,
   ProjectionQuery,
   ProjectionRow,
   RecurringTemplateInput,
@@ -31,6 +32,7 @@ import type {
   Category,
   Currency,
   ExchangeRate,
+  Organisation,
   Transaction,
 } from "../types";
 
@@ -48,11 +50,23 @@ export const onUnauthorized = vi.fn<(handler: (() => void) | null) => void>();
 
 const defaultMe: Me = { setupComplete: true, defaultDisplayCurrency: "SEK" };
 
+const DEFAULT_ORGANISATIONS: Organisation[] = [
+  { id: "swedbank-org", name: "Swedbank", country: "SE", archived: false },
+  { id: "commercial-org", name: "Commercial Bank", country: "LK", archived: false },
+  { id: "wise-org", name: "Wise", country: "GB", archived: false },
+  { id: "wallet-org", name: "Wallet", archived: false },
+];
+
+function organisationName(id?: string): string | undefined {
+  return DEFAULT_ORGANISATIONS.find((organisation) => organisation.id === id)?.name;
+}
+
 const DEFAULT_ACCOUNTS: AccountRecord[] = [
   {
     id: "swedbank",
     name: "Swedbank Everyday",
-    institution: "Swedbank",
+    organisationId: "swedbank-org",
+    organisationName: "Swedbank",
     type: "SAVINGS",
     currency: "SEK",
     openingBalance: 30000,
@@ -63,7 +77,8 @@ const DEFAULT_ACCOUNTS: AccountRecord[] = [
   {
     id: "commercial",
     name: "Commercial Bank Savings",
-    institution: "Commercial Bank",
+    organisationId: "commercial-org",
+    organisationName: "Commercial Bank",
     type: "SAVINGS",
     currency: "LKR",
     openingBalance: 150000,
@@ -74,7 +89,8 @@ const DEFAULT_ACCOUNTS: AccountRecord[] = [
   {
     id: "commercial-fd",
     name: "Commercial Bank Fixed Deposit",
-    institution: "Commercial Bank",
+    organisationId: "commercial-org",
+    organisationName: "Commercial Bank",
     type: "FIXED_DEPOSIT",
     currency: "LKR",
     openingBalance: 1250000,
@@ -95,7 +111,8 @@ const DEFAULT_ACCOUNTS: AccountRecord[] = [
   {
     id: "wise",
     name: "Wise USD",
-    institution: "Wise",
+    organisationId: "wise-org",
+    organisationName: "Wise",
     type: "SAVINGS",
     currency: "USD",
     openingBalance: 800,
@@ -106,7 +123,8 @@ const DEFAULT_ACCOUNTS: AccountRecord[] = [
   {
     id: "cash",
     name: "Cash",
-    institution: "Wallet",
+    organisationId: "wallet-org",
+    organisationName: "Wallet",
     type: "CHECKING",
     currency: "SEK",
     openingBalance: 0,
@@ -432,7 +450,8 @@ export const api = {
     create: vi.fn<(input: AccountInput) => Promise<AccountRecord>>(async (input) => ({
       id: "account-new",
       name: input.name,
-      institution: input.institution,
+      organisationId: input.organisationId,
+      organisationName: organisationName(input.organisationId),
       type: input.type,
       currency: input.currency,
       openingBalance: input.openingBalance,
@@ -444,7 +463,8 @@ export const api = {
       async (id, input) => ({
         id,
         name: input.name,
-        institution: input.institution,
+        organisationId: input.organisationId,
+        organisationName: organisationName(input.organisationId),
         type: input.type,
         currency: input.currency,
         openingBalance: input.openingBalance,
@@ -539,6 +559,31 @@ export const api = {
         parentId: input.parentId,
         archived: input.archived ?? false,
         sortOrder: input.sortOrder ?? 999,
+      }),
+    ),
+    remove: vi.fn<(id: string) => Promise<void>>(async () => undefined),
+  },
+
+  organisations: {
+    list: vi.fn<
+      (includeArchived?: boolean, signal?: AbortSignal) => Promise<Organisation[]>
+    >(async (includeArchived = false) =>
+      includeArchived
+        ? DEFAULT_ORGANISATIONS
+        : DEFAULT_ORGANISATIONS.filter((organisation) => !organisation.archived),
+    ),
+    create: vi.fn<(input: OrganisationInput) => Promise<Organisation>>(async (input) => ({
+      id: "organisation-new",
+      name: input.name.trim(),
+      country: input.country?.toUpperCase(),
+      archived: false,
+    })),
+    update: vi.fn<(id: string, input: OrganisationInput) => Promise<Organisation>>(
+      async (id, input) => ({
+        id,
+        name: input.name.trim(),
+        country: input.country?.toUpperCase(),
+        archived: input.archived ?? false,
       }),
     ),
     remove: vi.fn<(id: string) => Promise<void>>(async () => undefined),
