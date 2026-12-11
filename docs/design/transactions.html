@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nanayam · Transactions</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">MV</span>
+      <span class="brand-name">Nanayam</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="dashboard.html">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="3" width="6" height="6"/><rect x="11" y="3" width="6" height="6"/><rect x="3" y="11" width="6" height="6"/><rect x="11" y="11" width="6" height="6"/></svg>
+        Overview
+      </a>
+      <a href="transactions.html" aria-current="page">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 6h14M3 10h9M3 14h6"/><path d="M14 12l3 2-3 2"/></svg>
+        Transactions
+      </a>
+      <a href="account-fd.html">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8l7-4 7 4"/><path d="M4 8v7h12V8"/><path d="M7 10v4M10 10v4M13 10v4"/></svg>
+        Accounts
+      </a>
+      <a href="categories.html">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 4h8l6 6-6 6-8-8z"/><circle cx="7" cy="8" r="1.2"/></svg>
+        Categories
+      </a>
+      <a href="settings.html">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 6h14M3 14h14"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>
+        Settings
+      </a>
+    </nav>
+    <div class="rail-foot">
+      <div>Rates updated</div>
+      <div class="rate-line">9 Dec 2026, 07:00</div>
+      <div class="rate-line">1 USD = 10.35 SEK</div>
+      <div class="rate-line">1 USD = 332.90 LKR</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <p class="page-kicker">Moves</p>
+        <h1>Transactions</h1>
+      </div>
+      <div class="topbar-actions">
+        <div class="cur-switch" role="group" aria-label="Display currency">
+          <button data-cur="SEK" aria-pressed="true">SEK</button>
+          <button data-cur="LKR" aria-pressed="false">LKR</button>
+          <button data-cur="USD" aria-pressed="false">USD</button>
+        </div>
+        <button class="btn ghost" type="button" data-template-form="Export queued in this template">Export</button>
+        <button class="btn primary" type="button" data-open-slip>Record entry</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="filters">
+        <div class="field grow">
+          <label for="tx-search">Search</label>
+          <input id="tx-search" type="search" placeholder="Description, note, tag">
+        </div>
+        <div class="field">
+          <label for="tx-account">Account</label>
+          <select id="tx-account">
+            <option value="all">All accounts</option>
+            <option value="swedbank">Swedbank Everyday</option>
+            <option value="commercial">Commercial Bank Savings</option>
+            <option value="wise">Wise USD</option>
+            <option value="cash">Checking</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Type</label>
+          <div class="type-chips" role="group" aria-label="Filter by type">
+            <button type="button" data-filter-type="all" aria-pressed="true">All</button>
+            <button type="button" data-filter-type="expense" aria-pressed="false">Expense</button>
+            <button type="button" data-filter-type="income" aria-pressed="false">Income</button>
+            <button type="button" data-filter-type="transfer" aria-pressed="false">Transfer</button>
+            <button type="button" data-filter-type="adjustment" aria-pressed="false">Adjust</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="cols">
+        <div class="ledger-margin">
+          <section class="tx-group" data-tx-group>
+            <div class="tx-date"><span>9 December 2026</span><span class="day-total">−482.35 SEK</span></div>
+            <div class="tx-row" data-tx-row data-type="expense" data-account="swedbank">
+              <span class="tx-dot" style="background: #2e6a4d"></span>
+              <div>
+                <div class="tx-desc">ICA Nära</div>
+                <div class="tx-meta">Groceries · weekly shop</div>
+              </div>
+              <div class="tx-account">Swedbank</div>
+              <div class="tx-amount neg">−482.35 SEK<span class="sub converted" data-native="482.35" data-currency="SEK">≈</span></div>
+            </div>
+          </section>
+
+          <section class="tx-group" data-tx-group>
+            <div class="tx-date"><span>8 December 2026</span><span class="day-total">+42,500.00 SEK</span></div>
+            <div class="tx-row" data-tx-row data-type="income" data-account="swedbank">
+              <span class="tx-dot" style="background: #1d5a6b"></span>
+              <div>
+                <div class="tx-desc">Salary</div>
+                <div class="tx-meta">Salary · December</div>
+              </div>
+              <div class="tx-account">Swedbank</div>
+              <div class="tx-amount pos">+42,500.00 SEK<span class="sub converted" data-native="42500" data-currency="SEK">≈</span></div>
+            </div>
+          </section>
+
+          <section class="tx-group" data-tx-group>
+            <div class="tx-date"><span>7 December 2026</span><span class="day-total">−9,850.00 SEK</span></div>
+            <div class="tx-row" data-tx-row data-type="expense" data-account="swedbank">
+              <span class="tx-dot" style="background: #a9762a"></span>
+              <div>
+                <div class="tx-desc">Rent</div>
+                <div class="tx-meta">Housing · December</div>
+              </div>
+              <div class="tx-account">Swedbank</div>
+              <div class="tx-amount neg">−9,850.00 SEK<span class="sub converted" data-native="9850" data-currency="SEK">≈</span></div>
+            </div>
+          </section>
+
+          <section class="tx-group" data-tx-group>
+            <div class="tx-date"><span>5 December 2026</span><span class="day-total">−5,000.00 SEK</span></div>
+            <div class="tx-row" data-tx-row data-type="transfer" data-account="swedbank">
+              <span class="tx-dot" style="background: #7c8a82"></span>
+              <div>
+                <div class="tx-desc">Transfer to Commercial Bank Savings</div>
+                <div class="tx-meta">SEK to LKR · rate 33.00</div>
+              </div>
+              <div class="tx-account">Swedbank</div>
+              <div class="tx-amount">−5,000.00 SEK<span class="sub">+165,000.00 LKR</span></div>
+            </div>
+          </section>
+
+          <section class="tx-group" data-tx-group>
+            <div class="tx-date"><span>3 December 2026</span><span class="day-total">−265.00 SEK</span></div>
+            <div class="tx-row" data-tx-row data-type="expense" data-account="swedbank">
+              <span class="tx-dot" style="background: #9e3f2c"></span>
+              <div>
+                <div class="tx-desc">Café Pascal</div>
+                <div class="tx-meta">Dining · lunch</div>
+              </div>
+              <div class="tx-account">Swedbank</div>
+              <div class="tx-amount neg">−265.00 SEK<span class="sub converted" data-native="265" data-currency="SEK">≈</span></div>
+            </div>
+          </section>
+
+          <section class="tx-group" data-tx-group>
+            <div class="tx-date"><span>1 December 2026</span><span class="day-total">−1,240.00 SEK</span></div>
+            <div class="tx-row" data-tx-row data-type="expense" data-account="swedbank">
+              <span class="tx-dot" style="background: #a9762a"></span>
+              <div>
+                <div class="tx-desc">Electricity</div>
+                <div class="tx-meta">Utilities · November invoice</div>
+              </div>
+              <div class="tx-account">Swedbank</div>
+              <div class="tx-amount neg">−1,240.00 SEK<span class="sub converted" data-native="1240" data-currency="SEK">≈</span></div>
+            </div>
+          </section>
+
+          <section class="tx-group" data-tx-group>
+            <div class="tx-date"><span>30 November 2026</span><span class="day-total">−190.44 SEK</span></div>
+            <div class="tx-row" data-tx-row data-type="expense" data-account="swedbank">
+              <span class="tx-dot" style="background: #9e3f2c"></span>
+              <div>
+                <div class="tx-desc">Card purchase, Lisbon</div>
+                <div class="tx-meta">Travel · original USD 18.40</div>
+              </div>
+              <div class="tx-account">Swedbank</div>
+              <div class="tx-amount neg">−190.44 SEK<span class="sub">USD 18.40 at 10.35</span></div>
+            </div>
+          </section>
+
+          <section class="tx-group" data-tx-group>
+            <div class="tx-date"><span>28 November 2026</span><span class="day-total">−2,000.00 SEK</span></div>
+            <div class="tx-row" data-tx-row data-type="transfer" data-account="swedbank">
+              <span class="tx-dot" style="background: #7c8a82"></span>
+              <div>
+                <div class="tx-desc">Cash withdrawal</div>
+                <div class="tx-meta">Transfer · to Cash wallet</div>
+              </div>
+              <div class="tx-account">Swedbank</div>
+              <div class="tx-amount">−2,000.00 SEK<span class="sub">+2,000.00 SEK</span></div>
+            </div>
+          </section>
+
+          <section class="tx-group" data-tx-group>
+            <div class="tx-date"><span>25 November 2026</span><span class="day-total">+315.00 SEK</span></div>
+            <div class="tx-row" data-tx-row data-type="adjustment" data-account="swedbank">
+              <span class="tx-dot" style="background: #52615c"></span>
+              <div>
+                <div class="tx-desc">Balance reconciliation</div>
+                <div class="tx-meta">Adjustment · matched bank statement</div>
+              </div>
+              <div class="tx-account">Swedbank</div>
+              <div class="tx-amount pos">+315.00 SEK<span class="sub converted" data-native="315" data-currency="SEK">≈</span></div>
+            </div>
+          </section>
+
+          <section class="tx-group" data-tx-group>
+            <div class="tx-date"><span>20 November 2026</span><span class="day-total">+6,200.00 SEK</span></div>
+            <div class="tx-row" data-tx-row data-type="income" data-account="swedbank">
+              <span class="tx-dot" style="background: #1d5a6b"></span>
+              <div>
+                <div class="tx-desc">Freelance invoice</div>
+                <div class="tx-meta">Other income · client payment</div>
+              </div>
+              <div class="tx-account">Swedbank</div>
+              <div class="tx-amount pos">+6,200.00 SEK<span class="sub converted" data-native="6200" data-currency="SEK">≈</span></div>
+            </div>
+          </section>
+
+          <section class="tx-group" data-tx-group>
+            <div class="tx-date"><span>18 November 2026</span><span class="day-total">−612.90 SEK</span></div>
+            <div class="tx-row" data-tx-row data-type="expense" data-account="swedbank">
+              <span class="tx-dot" style="background: #2e6a4d"></span>
+              <div>
+                <div class="tx-desc">Coop</div>
+                <div class="tx-meta">Groceries</div>
+              </div>
+              <div class="tx-account">Swedbank</div>
+              <div class="tx-amount neg">−612.90 SEK<span class="sub converted" data-native="612.9" data-currency="SEK">≈</span></div>
+            </div>
+          </section>
+
+          <section class="tx-group" data-tx-group>
+            <div class="tx-date"><span>12 November 2026</span><span class="day-total">−3,000.00 SEK</span></div>
+            <div class="tx-row" data-tx-row data-type="transfer" data-account="swedbank">
+              <span class="tx-dot" style="background: #7c8a82"></span>
+              <div>
+                <div class="tx-desc">Transfer to Wise USD</div>
+                <div class="tx-meta">SEK to USD · rate 10.35</div>
+              </div>
+              <div class="tx-account">Swedbank</div>
+              <div class="tx-amount">−3,000.00 SEK<span class="sub">+289.86 USD</span></div>
+            </div>
+          </section>
+
+          <section class="tx-group" data-tx-group>
+            <div class="tx-date"><span>10 November 2026</span><span class="day-total">−184.00 SEK</span></div>
+            <div class="tx-row" data-tx-row data-type="expense" data-account="swedbank">
+              <span class="tx-dot" style="background: #52615c"></span>
+              <div>
+                <div class="tx-desc">Apotek</div>
+                <div class="tx-meta">Health</div>
+              </div>
+              <div class="tx-account">Swedbank</div>
+              <div class="tx-amount neg">−184.00 SEK<span class="sub converted" data-native="184" data-currency="SEK">≈</span></div>
+            </div>
+          </section>
+
+          <section class="tx-group" data-tx-group>
+            <div class="tx-date"><span>7 November 2026</span><span class="day-total">−430.00 SEK</span></div>
+            <div class="tx-row" data-tx-row data-type="expense" data-account="swedbank">
+              <span class="tx-dot" style="background: #a9762a"></span>
+              <div>
+                <div class="tx-desc">SL travel card</div>
+                <div class="tx-meta">Transport · public transport</div>
+              </div>
+              <div class="tx-account">Swedbank</div>
+              <div class="tx-amount neg">−430.00 SEK<span class="sub converted" data-native="430" data-currency="SEK">≈</span></div>
+            </div>
+          </section>
+
+          <section class="tx-group" data-tx-group>
+            <div class="tx-date"><span>5 November 2026</span><span class="day-total">−198.00 SEK</span></div>
+            <div class="tx-row" data-tx-row data-type="expense" data-account="swedbank">
+              <span class="tx-dot" style="background: #9e3f2c"></span>
+              <div>
+                <div class="tx-desc">Sushi Yama</div>
+                <div class="tx-meta">Dining</div>
+              </div>
+              <div class="tx-account">Swedbank</div>
+              <div class="tx-amount neg">−198.00 SEK<span class="sub converted" data-native="198" data-currency="SEK">≈</span></div>
+            </div>
+          </section>
+
+          <div class="summary-strip">
+            <span>Income <b>+48,700.00 SEK</b></span>
+            <span>Expenses <b>−13,452.69 SEK</b></span>
+            <span>Net <b>+35,247.31 SEK</b></span>
+            <span>Transfers excluded</span>
+          </div>
+        </div>
+
+        <div>
+          <aside class="slip" id="quick-add" aria-label="New entry">
+            <div class="slip-head">
+              <h2 class="slip-title">New entry</h2>
+              <p class="slip-note">Back-date it if it belongs in the past.</p>
+            </div>
+            <form class="slip-body" data-template-form="Entry recorded in this template">
+              <div class="seg" data-seg role="group" aria-label="Entry type">
+                <button type="button" aria-pressed="true">Expense</button>
+                <button type="button" aria-pressed="false">Income</button>
+                <button type="button" aria-pressed="false">Transfer</button>
+              </div>
+              <div class="field">
+                <label for="t-date">Date</label>
+                <input id="t-date" type="date" value="2026-12-09">
+              </div>
+              <div class="field">
+                <label for="t-amount">Amount</label>
+                <div class="amount-input">
+                  <input id="t-amount" inputmode="decimal" value="">
+                  <span class="cur">SEK</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="t-account">Account</label>
+                <select id="t-account">
+                  <option>Swedbank Everyday · SEK</option>
+                  <option>Commercial Bank Savings · LKR</option>
+                  <option>Wise USD · USD</option>
+                  <option>Checking · SEK</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="t-category">Category</label>
+                <select id="t-category">
+                  <option>Groceries</option>
+                  <option>Housing</option>
+                  <option>Dining</option>
+                  <option>Transport</option>
+                  <option>Utilities</option>
+                  <option>Health</option>
+                  <option>Travel</option>
+                  <option>Fees</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="t-note">Note</label>
+                <input id="t-note" placeholder="Optional">
+              </div>
+              <label class="check-row"><input type="checkbox"> Repeat monthly</label>
+              <button class="btn primary" type="submit">Record entry</button>
+            </form>
+          </aside>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="slip-backdrop"></div>
+<button class="fab" type="button" data-open-slip>Record entry</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

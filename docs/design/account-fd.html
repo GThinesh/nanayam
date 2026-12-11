@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nanayam · Fixed deposit</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">MV</span>
+      <span class="brand-name">Nanayam</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="dashboard.html">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="3" width="6" height="6"/><rect x="11" y="3" width="6" height="6"/><rect x="3" y="11" width="6" height="6"/><rect x="11" y="11" width="6" height="6"/></svg>
+        Overview
+      </a>
+      <a href="transactions.html">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 6h14M3 10h9M3 14h6"/><path d="M14 12l3 2-3 2"/></svg>
+        Transactions
+      </a>
+      <a href="account-fd.html" aria-current="page">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8l7-4 7 4"/><path d="M4 8v7h12V8"/><path d="M7 10v4M10 10v4M13 10v4"/></svg>
+        Accounts
+      </a>
+      <a href="categories.html">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 4h8l6 6-6 6-8-8z"/><circle cx="7" cy="8" r="1.2"/></svg>
+        Categories
+      </a>
+      <a href="settings.html">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 6h14M3 14h14"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>
+        Settings
+      </a>
+    </nav>
+    <div class="rail-foot">
+      <div>Rates updated</div>
+      <div class="rate-line">9 Dec 2026, 07:00</div>
+      <div class="rate-line">1 USD = 10.35 SEK</div>
+      <div class="rate-line">1 USD = 332.90 LKR</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <p class="page-kicker">Fixed deposit</p>
+        <h1>Commercial Bank · 12 months</h1>
+      </div>
+      <div class="topbar-actions">
+        <div class="cur-switch" role="group" aria-label="Display currency">
+          <button data-cur="SEK" aria-pressed="true">SEK</button>
+          <button data-cur="LKR" aria-pressed="false">LKR</button>
+          <button data-cur="USD" aria-pressed="false">USD</button>
+        </div>
+        <button class="btn ghost" type="button" data-template-form="Terms editor opens in this template">Edit terms</button>
+        <button class="btn danger" type="button" data-template-form="Early closure flow opens in this template">Record closure</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="certificate">
+        <svg class="guilloche" data-guilloche aria-hidden="true"></svg>
+        <div class="cert-head">
+          <div>
+            <h2 class="cert-title">Fixed deposit certificate</h2>
+            <div class="cert-no">FD-2026-014 · opened 1 September 2026</div>
+          </div>
+          <span class="chip green">Active</span>
+        </div>
+
+        <div class="cert-grid">
+          <div class="cert-item">
+            <div class="k">Principal</div>
+            <div class="v large">LKR 1,250,000.00</div>
+            <div class="converted" data-native="1250000" data-currency="LKR">≈</div>
+          </div>
+          <div class="cert-item">
+            <div class="k">Gross interest</div>
+            <div class="v">LKR 71,875.00</div>
+          </div>
+          <div class="cert-item">
+            <div class="k">Tax withheld, 5%</div>
+            <div class="v">LKR −3,593.75</div>
+          </div>
+          <div class="cert-item">
+            <div class="k">Net interest</div>
+            <div class="v">LKR 68,281.25</div>
+          </div>
+          <div class="cert-item">
+            <div class="k">Start date</div>
+            <div class="v">1 Sep 2026</div>
+          </div>
+          <div class="cert-item">
+            <div class="k">Maturity</div>
+            <div class="v">1 Mar 2027</div>
+          </div>
+          <div class="cert-item">
+            <div class="k">Term</div>
+            <div class="v">181 days</div>
+          </div>
+          <div class="cert-item">
+            <div class="k">Implied rate</div>
+            <div class="v">11.5% p.a.</div>
+          </div>
+        </div>
+
+        <div class="progress" aria-label="98 of 181 days elapsed">
+          <div class="fill"></div>
+          <div class="ticks"></div>
+        </div>
+        <div class="progress-meta">
+          <span>98 of 181 days elapsed · 54%</span>
+          <span>Accrued net interest LKR 36,983.16</span>
+        </div>
+      </section>
+
+      <div class="cols">
+        <div>
+          <section class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">Accrual over the term</h2>
+              <span class="panel-sub">Linear daily accrual, net of tax</span>
+            </div>
+            <svg class="chart" viewBox="0 0 760 240" role="img" aria-label="Net interest accrual grows from zero to LKR 68,281.25 at maturity">
+              <title>Net interest accrual over 181 days</title>
+              <line class="grid" x1="60" x2="740" y1="40" y2="40"/>
+              <line class="grid" x1="60" x2="740" y1="93" y2="93"/>
+              <line class="grid" x1="60" x2="740" y1="146" y2="146"/>
+              <line class="grid" x1="60" x2="740" y1="200" y2="200"/>
+              <text x="52" y="43" text-anchor="end">68k</text>
+              <text x="52" y="96" text-anchor="end">45k</text>
+              <text x="52" y="149" text-anchor="end">23k</text>
+              <text x="52" y="203" text-anchor="end">0</text>
+              <path class="area" d="M60,200 L740,40 L740,200 Z"/>
+              <path class="line" d="M60,200 L740,40"/>
+              <line class="today" x1="428" x2="428" y1="40" y2="200"/>
+              <circle class="dot" cx="428" cy="113" r="4"/>
+              <text x="60" y="224" text-anchor="start">1 Sep 2026</text>
+              <text x="400" y="224" text-anchor="middle">9 Dec 2026</text>
+              <text x="740" y="224" text-anchor="end">1 Mar 2027</text>
+              <line class="axis" x1="60" x2="740" y1="200" y2="200"/>
+            </svg>
+            <p class="chart-note">The deposit does not post monthly coupons. Interest accrues every day and settles once at maturity, so the chart is a straight line until the payout.</p>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">Schedule</h2>
+              <span class="panel-sub">One settlement at maturity</span>
+            </div>
+            <table class="ledger-table schedule-table">
+              <thead>
+                <tr><th>Date</th><th>Milestone</th><th class="num">Accrued interest</th><th class="num hide-sm">Balance</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>1 Sep 2026</td>
+                  <td>Deposit opened</td>
+                  <td class="num">—</td>
+                  <td class="num hide-sm">1,250,000.00</td>
+                </tr>
+                <tr>
+                  <td>1 Dec 2026</td>
+                  <td>91 days accrued</td>
+                  <td class="num">34,329.29</td>
+                  <td class="num hide-sm">1,284,329.29</td>
+                </tr>
+                <tr>
+                  <td>1 Jan 2027</td>
+                  <td>122 days accrued</td>
+                  <td class="num">46,024.03</td>
+                  <td class="num hide-sm">1,296,024.03</td>
+                </tr>
+                <tr>
+                  <td>1 Feb 2027</td>
+                  <td>153 days accrued</td>
+                  <td class="num">57,718.78</td>
+                  <td class="num hide-sm">1,307,718.78</td>
+                </tr>
+                <tr>
+                  <td>1 Mar 2027</td>
+                  <td><span class="chip ochre">Maturity payout</span> into Commercial Bank Savings</td>
+                  <td class="num">68,281.25</td>
+                  <td class="num hide-sm">1,318,281.25</td>
+                </tr>
+              </tbody>
+            </table>
+            <div class="summary-strip">
+              <span>Principal <b>1,250,000.00 LKR</b></span>
+              <span>Net interest <b>68,281.25 LKR</b></span>
+              <span>Tax withheld <b>3,593.75 LKR</b></span>
+              <span>Maturity value <b>1,318,281.25 LKR</b></span>
+            </div>
+          </section>
+        </div>
+
+        <div>
+          <section class="panel">
+            <div class="panel-head"><h2 class="panel-title">Terms</h2></div>
+            <dl class="definition-list">
+              <dt>Linked account</dt><dd>Commercial Bank Savings · LKR</dd>
+              <dt>Day count</dt><dd>Actual / 365</dd>
+              <dt>Compounding</dt><dd>None</dd>
+              <dt>Payout frequency</dt><dd>At maturity</dd>
+              <dt>Auto-renewal</dt><dd>Off</dd>
+              <dt>Tax rate</dt><dd>5% withheld at source</dd>
+              <dt>Last edited</dt><dd>9 Dec 2026, 09:14</dd>
+            </dl>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h2 class="panel-title">At maturity</h2></div>
+            <ul class="upcoming-list" style="margin: 0; padding-left: 18px; font-size: 13.5px; color: var(--ink-2); display: grid; gap: 8px;">
+              <li>Principal returns to the linked savings account as a transfer.</li>
+              <li>Net interest posts as income under Interest.</li>
+              <li>Tax stays on the deposit record. It never touches the account balance.</li>
+              <li>The deposit closes. A rollover needs a new deposit.</li>
+            </ul>
+            <p class="chart-note">Editing terms is locked once the maturity payout exists. After that, corrections are adjustment entries.</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

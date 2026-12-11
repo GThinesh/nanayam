@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nanayam · Settings</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">MV</span>
+      <span class="brand-name">Nanayam</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="dashboard.html">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="3" width="6" height="6"/><rect x="11" y="3" width="6" height="6"/><rect x="3" y="11" width="6" height="6"/><rect x="11" y="11" width="6" height="6"/></svg>
+        Overview
+      </a>
+      <a href="transactions.html">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 6h14M3 10h9M3 14h6"/><path d="M14 12l3 2-3 2"/></svg>
+        Transactions
+      </a>
+      <a href="account-fd.html">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8l7-4 7 4"/><path d="M4 8v7h12V8"/><path d="M7 10v4M10 10v4M13 10v4"/></svg>
+        Accounts
+      </a>
+      <a href="categories.html">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 4h8l6 6-6 6-8-8z"/><circle cx="7" cy="8" r="1.2"/></svg>
+        Categories
+      </a>
+      <a href="settings.html" aria-current="page">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 6h14M3 14h14"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>
+        Settings
+      </a>
+    </nav>
+    <div class="rail-foot">
+      <div>Rates updated</div>
+      <div class="rate-line">9 Dec 2026, 07:00</div>
+      <div class="rate-line">1 USD = 10.35 SEK</div>
+      <div class="rate-line">1 USD = 332.90 LKR</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <p class="page-kicker">Setup</p>
+        <h1>Settings</h1>
+      </div>
+      <div class="topbar-actions">
+        <span class="panel-sub">Changes save as you go</span>
+      </div>
+    </header>
+
+    <div class="content">
+      <div class="settings-grid">
+
+        <section class="setting-block">
+          <h2>Security</h2>
+          <p>One user, one password. No registration screen exists.</p>
+          <div class="setting-row">
+            <div>
+              <div class="label">Password</div>
+              <div class="hint">Last changed 3 November 2026</div>
+            </div>
+            <button class="btn small" type="button" data-template-form="Password change opens in this template">Change password</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="label">Active session</div>
+              <div class="hint">This browser · expires 8 January 2027</div>
+            </div>
+            <button class="btn small ghost" type="button" data-template-form="Sign out is disabled in this template">Sign out</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="label">Require password on this device</div>
+              <div class="hint">Session cookie lasts 30 days</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" checked aria-label="Require password on this device">
+              <span></span>
+            </label>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="label">Login attempts</div>
+              <div class="hint">Five tries per fifteen minutes, then a pause</div>
+            </div>
+            <span class="chip">Enforced</span>
+          </div>
+        </section>
+
+        <section class="setting-block">
+          <h2>Display</h2>
+          <p>Controls the default view. Each screen can still switch currency in its header.</p>
+          <div class="setting-row">
+            <div>
+              <div class="label">Default currency</div>
+              <div class="hint">SEK is the home currency for totals</div>
+            </div>
+            <div class="cur-switch" role="group" aria-label="Default currency">
+              <button data-cur="SEK" aria-pressed="true">SEK</button>
+              <button data-cur="LKR" aria-pressed="false">LKR</button>
+              <button data-cur="USD" aria-pressed="false">USD</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="label">Palette</div>
+              <div class="hint">Applies to every screen and is remembered in this browser</div>
+            </div>
+            <div data-theme-picker></div>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="label">Date format</div>
+              <div class="hint">Business dates are stored as ISO dates</div>
+            </div>
+            <select class="inline-select" aria-label="Date format">
+              <option>2026-12-09</option>
+              <option>9 Dec 2026</option>
+            </select>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="label">Default chart range</div>
+              <div class="hint">Used by the wealth chart on open</div>
+            </div>
+            <select class="inline-select" aria-label="Default chart range">
+              <option>1 year</option>
+              <option>6 months</option>
+              <option>5 years</option>
+              <option>All</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="setting-block">
+          <h2>Exchange rates</h2>
+          <p>One source, one pair per currency, stored once per day.</p>
+          <div class="setting-row">
+            <div>
+              <div class="label">Source</div>
+              <div class="hint">Frankfurter v2 · no API key · MIT licence</div>
+            </div>
+            <span class="chip green">Connected</span>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="label">Last update</div>
+              <div class="hint">9 December 2026, 07:00 · next run 10 December, 07:00</div>
+            </div>
+            <button class="btn small" type="button" data-template-form="Refresh queued in this template">Refresh now</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="label">Stored pairs</div>
+              <div class="hint">USD to SEK and USD to LKR. Cross rates are derived.</div>
+            </div>
+            <span class="chip">2 pairs</span>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="label">Missing dates</div>
+              <div class="hint">Holidays reuse the latest earlier rate</div>
+            </div>
+            <span class="chip">Forward fill</span>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="label">History</div>
+              <div class="hint">Backfill reaches five years at first run</div>
+            </div>
+            <button class="btn small ghost" type="button" data-template-form="Backfill is disabled in this template">Backfill</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="label">Manual overrides</div>
+              <div class="hint">None. An override wins over a fetched rate for its date.</div>
+            </div>
+            <span class="chip">None</span>
+          </div>
+        </section>
+
+        <section class="setting-block">
+          <h2>Scheduled jobs</h2>
+          <p>Times are Stockholm time. A missed run catches up on startup.</p>
+          <div class="setting-row">
+            <div>
+              <div class="label">Recurring entries</div>
+              <div class="hint">00:05 daily · last run 9 December, 00:05</div>
+            </div>
+            <span class="chip green">OK</span>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="label">Deposit maturity</div>
+              <div class="hint">00:05 daily · last run 9 December, 00:05</div>
+            </div>
+            <span class="chip green">OK</span>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="label">Rate refresh</div>
+              <div class="hint">07:00 daily · last run 9 December, 07:00</div>
+            </div>
+            <span class="chip green">OK</span>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="label">Catch up missed runs</div>
+              <div class="hint">Applies to all three jobs</div>
+            </div>
+            <label class="toggle">
+              <input type="checkbox" checked aria-label="Catch up missed runs">
+              <span></span>
+            </label>
+          </div>
+        </section>
+
+        <section class="setting-block">
+          <h2>Data</h2>
+          <p>Your ledger leaves only when you export it.</p>
+          <div class="setting-row">
+            <div>
+              <div class="label">Full export</div>
+              <div class="hint">Accounts, entries, deposits, categories, rates as JSON</div>
+            </div>
+            <button class="btn small" type="button" data-template-form="JSON export queued in this template">Export JSON</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="label">Transactions</div>
+              <div class="hint">CSV with one row per entry</div>
+            </div>
+            <button class="btn small" type="button" data-template-form="CSV export queued in this template">Export CSV</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="label">Backup</div>
+              <div class="hint">Copy the MongoDB volume. The runbook covers restore.</div>
+            </div>
+            <button class="btn small ghost" type="button" data-template-form="Backup guide opens in this template">Backup guide</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="label">Last export</div>
+              <div class="hint">2 December 2026, 21:40</div>
+            </div>
+            <span class="chip">8 days ago</span>
+          </div>
+        </section>
+
+        <section class="setting-block">
+          <h2>Danger zone</h2>
+          <p>These act on every account and entry. They ask for confirmation.</p>
+          <div class="setting-row">
+            <div>
+              <div class="label">Archive all accounts</div>
+              <div class="hint">Keeps history, hides the accounts</div>
+            </div>
+            <button class="btn small" type="button" data-template-form="Archive flow opens in this template">Archive</button>
+          </div>
+          <div class="setting-row">
+            <div>
+              <div class="label">Delete all data</div>
+              <div class="hint">Removes accounts, entries, deposits, rates, settings</div>
+            </div>
+            <button class="btn small danger" type="button" data-template-form="Delete flow opens in this template">Delete</button>
+          </div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

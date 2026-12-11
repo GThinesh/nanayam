@@ -1,0 +1,20 @@
+[Unit]
+Description=Nanayam MongoDB (Podman)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Restart=on-failure
+RestartSec=5
+TimeoutStartSec=180
+ExecStartPre=-/usr/bin/podman rm -f nanayam-mongo
+ExecStart=/usr/bin/podman run --rm --name nanayam-mongo \
+  --memory=768m \
+  --publish 127.0.0.1:27017:27017 \
+  --volume nanayam-mongo:/data/db \
+  --env-file /etc/nanayam/mongo.env \
+  mongo:8 --wiredTigerCacheSizeGB 0.25 --bind_ip 127.0.0.1
+ExecStop=/usr/bin/podman stop -t 30 nanayam-mongo
+
+[Install]
+WantedBy=multi-user.target

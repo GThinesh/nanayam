@@ -1,0 +1,60 @@
+# Java / Maven
+backend/target/
+*.class
+*.jar
+!**/lib/*.jar
+hs_err_pid*
+replay_pid*
+
+# Node / Vite
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+dist/
+coverage/
+.nyc_output/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Environment and secrets
+.env
+.env.*
+!*.env.example
+*.env
+!*.env.example
+**/backend.env
+**/mongo.env
+
+# Local data, dumps, backups
+/data/
+/backups/
+*.archive
+*.archive.gz
+*.dump
+mongodump*/
+
+# Logs
+*.log
+logs/
+
+# IDE / editors
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+$RECYCLE.BIN/
+
+# Claude Code local overrides
+.claude/settings.local.json

@@ -1,0 +1,65 @@
+package com.thinesh.web.dto;
+
+import com.thinesh.domain.CategoryKind;
+import com.thinesh.domain.CurrencyCode;
+import com.thinesh.domain.TransactionType;
+import java.math.BigDecimal;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+
+/** Typed response bodies. */
+public final class Responses {
+
+    private Responses() {
+    }
+
+    public record AuthStatus(boolean setupComplete) {
+    }
+
+    public record Me(boolean setupComplete, CurrencyCode defaultDisplayCurrency) {
+    }
+
+    public record Login(Instant expiresAt) {
+    }
+
+    public record Message(String message) {
+    }
+
+    public record Balance(String accountId, LocalDate asOf, CurrencyCode currency,
+                          BigDecimal balance, boolean negative) {
+    }
+
+    public record NetWorthPoint(LocalDate date, BigDecimal value) {
+    }
+
+    public record NetWorthSeries(CurrencyCode currency, String range, List<NetWorthPoint> points) {
+    }
+
+    public record CashFlowRow(String month, String categoryId, String categoryName,
+                              CategoryKind kind, BigDecimal amount) {
+    }
+
+    public record DepositScheduleRow(String accountId, String accountName, CurrencyCode currency,
+                                     BigDecimal principal, BigDecimal grossInterest, BigDecimal taxAmount,
+                                     BigDecimal netInterest, BigDecimal impliedAnnualRate,
+                                     LocalDate startDate, LocalDate endDate, BigDecimal progress,
+                                     BigDecimal accruedNetInterest, BigDecimal balance, String status,
+                                     String linkedAccountId, String linkedAccountName, boolean matured) {
+    }
+
+    public record ProjectionRow(LocalDate date, String templateId, String name, TransactionType type,
+                                BigDecimal amount, CurrencyCode currency, String accountId,
+                                String categoryId, String toAccountId) {
+    }
+
+    public record ConvertResult(BigDecimal amount, CurrencyCode from, CurrencyCode to,
+                                LocalDate date, BigDecimal converted) {
+    }
+
+    public record GenerationResult(int generated) {
+    }
+
+    public record Settings(CurrencyCode defaultDisplayCurrency) {
+    }
+}

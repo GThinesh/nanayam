@@ -1,0 +1,223 @@
+<title>நாணயம்</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="claude:search" content="The Nanayam logo: a gold ledger icon paired with the Tamil name நாணயம். Shows the horizontal lockup on light and dark, the icon at 96, 48, 32, and 16 pixels, and an app icon. Also described as Tamil app logo, gold ledger mark.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Serif+Tamil:wght@400;700&family=Inter:wght@400;500&family=IBM+Plex+Mono:wght@400&display=swap">
+<style>
+  :root {
+    --bg: #e9e9df;
+    --surface: #f2f2e8;
+    --ink: #121c18;
+    --muted: #58645c;
+    --line: #c5c9ba;
+    --paper: #ecece2;
+    --gold: #c49a3c;
+    --tamil: "Noto Serif Tamil", "Nirmala UI", "Latha", serif;
+    --sans: "Inter", "Segoe UI", system-ui, sans-serif;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+    color-scheme: light;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0c1411;
+      --surface: #121b17;
+      --ink: #e8e9df;
+      --muted: #97a29a;
+      --line: #29342e;
+      --paper: #0c1411;
+      color-scheme: dark;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --bg: #0c1411;
+    --surface: #121b17;
+    --ink: #e8e9df;
+    --muted: #97a29a;
+    --line: #29342e;
+    --paper: #0c1411;
+    color-scheme: dark;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    padding-left: max(24px, env(safe-area-inset-left, 0px));
+    padding-right: max(24px, env(safe-area-inset-right, 0px));
+    padding-block: 0 56px;
+  }
+
+  .wrap { max-width: 920px; margin: 0 auto; }
+
+  header {
+    padding-block: 56px 34px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  h1 {
+    margin: 0;
+    font-family: var(--tamil);
+    font-weight: 700;
+    font-size: clamp(56px, 11vw, 112px);
+    line-height: 1.15;
+  }
+
+  .caption {
+    margin: 14px 0 0;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  .lockup {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+  }
+
+  .lockup .name {
+    font-family: var(--tamil);
+    font-weight: 700;
+    font-size: clamp(40px, 7vw, 68px);
+    line-height: 1.2;
+  }
+
+  .lockup img { width: 104px; height: 104px; display: block; }
+
+  .panel {
+    padding: 40px 32px;
+    border: 1px solid var(--line);
+    border-radius: 3px;
+    background: var(--surface);
+    margin-top: 28px;
+  }
+
+  .panel.dark {
+    background: #121c18;
+    border-color: #121c18;
+    color: #ecece2;
+  }
+
+  .panel.dark .name { color: #ecece2; }
+
+  .sizes {
+    display: flex;
+    align-items: flex-end;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+
+  .sizes figure { margin: 0; display: grid; justify-items: center; gap: 6px; }
+  .sizes figcaption { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin-top: 28px;
+  }
+
+  .row .panel { margin-top: 0; }
+
+  h2 {
+    margin: 0 0 20px;
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 400;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.9em;
+    background: var(--surface);
+    padding: 1px 5px;
+    border-radius: 2px;
+  }
+
+  footer {
+    margin-top: 36px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+
+  @media (max-width: 640px) {
+    body { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+    header { padding-top: 36px; }
+    .row { grid-template-columns: 1fr; }
+    .panel { padding: 28px 20px; }
+    .lockup img { width: 76px; height: 76px; }
+  }
+</style>
+
+<header class="wrap">
+  <h1>நாணயம்</h1>
+</header>
+
+<main class="wrap">
+  <section class="panel" aria-label="Lockup on paper">
+    <div class="lockup">
+      <img src="brand/nanayam-icon.svg" alt="">
+      <span class="name">நாணயம்</span>
+    </div>
+  </section>
+
+  <section class="panel dark" aria-label="Lockup on dark">
+    <div class="lockup">
+      <img src="brand/nanayam-icon.svg" alt="">
+      <span class="name">நாணயம்</span>
+    </div>
+  </section>
+
+  <div class="row">
+    <section class="panel" aria-label="Icon sizes">
+      <h2>Icon</h2>
+      <div class="sizes">
+        <figure>
+          <img src="brand/nanayam-icon.svg" width="96" height="96" alt="">
+          <figcaption>96</figcaption>
+        </figure>
+        <figure>
+          <img src="brand/nanayam-icon.svg" width="48" height="48" alt="">
+          <figcaption>48</figcaption>
+        </figure>
+        <figure>
+          <img src="brand/nanayam-icon.svg" width="32" height="32" alt="">
+          <figcaption>32</figcaption>
+        </figure>
+        <figure>
+          <img src="brand/nanayam-icon.svg" width="16" height="16" alt="">
+          <figcaption>16</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="panel" aria-label="App icon">
+      <h2>App icon</h2>
+      <img src="brand/nanayam-app-icon.svg" width="96" height="96" alt="Nanayam app icon">
+    </section>
+  </div>
+
+  <footer>
+    <span><code>docs/brand/nanayam-logo.svg</code> · <code>nanayam-icon.svg</code> · <code>nanayam-app-icon.svg</code></span>
+  </footer>
+</main>

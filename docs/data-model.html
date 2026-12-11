@@ -1,0 +1,619 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nanayam — Data Model</title>
+<style>
+  :root {
+    --bg: #f5f5f0;
+    --surface: #ffffff;
+    --surface-2: #fafaf7;
+    --ink: #18211c;
+    --muted: #64716a;
+    --line: #dfe4de;
+    --accent: #0d6b4d;
+    --accent-soft: #e7f2ec;
+    --amber: #8a5a00;
+    --mono: ui-monospace, "Cascadia Code", "SF Mono", Consolas, monospace;
+    --sans: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", sans-serif;
+    --serif: "Iowan Old Style", "Palatino Linotype", Georgia, serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0f1411;
+      --surface: #161c18;
+      --surface-2: #1a211c;
+      --ink: #e9f0ea;
+      --muted: #9aab9f;
+      --line: #2a352e;
+      --accent: #5ec99c;
+      --accent-soft: #1b2f26;
+      --amber: #e0b15c;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  .hero { padding: 8px 0 28px; border-bottom: 1px solid var(--line); }
+  .eyebrow {
+    font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--accent); font-weight: 700; margin-bottom: 10px;
+  }
+  h1 { font-family: var(--serif); font-weight: 600; font-size: clamp(30px, 5vw, 44px); line-height: 1.1; margin: 0 0 12px; letter-spacing: -0.01em; }
+  .lede { max-width: 760px; color: var(--muted); font-size: 17px; margin: 0 0 18px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; }
+  .meta span {
+    font-size: 12px; color: var(--muted); border: 1px solid var(--line);
+    background: var(--surface); border-radius: 999px; padding: 4px 11px;
+  }
+
+  nav { display: flex; flex-wrap: wrap; gap: 6px 18px; padding: 18px 0 6px; }
+  nav a { font-size: 13px; color: var(--muted); text-decoration: none; border-bottom: 1px solid transparent; padding-bottom: 2px; }
+  nav a:hover { color: var(--accent); border-color: var(--accent); }
+
+  section { padding-top: 38px; }
+  h2 {
+    font-family: var(--serif); font-weight: 600; font-size: 26px;
+    margin: 0 0 6px; letter-spacing: -0.01em;
+  }
+  h2 + .sub { color: var(--muted); margin: 0 0 18px; font-size: 14px; max-width: 780px; }
+  h3 { font-size: 15px; margin: 0; font-family: var(--mono); font-weight: 600; }
+
+  .diagram-card {
+    background: #ffffff; color: #1c2520;
+    border: 1px solid #d9e0d8; border-radius: 12px;
+    padding: 24px 18px; overflow-x: auto;
+    box-shadow: 0 1px 2px rgba(20, 35, 26, 0.05), 0 8px 28px rgba(20, 35, 26, 0.05);
+  }
+  .diagram-card .mermaid { display: flex; justify-content: center; min-width: 720px; }
+  .legend { display: flex; flex-wrap: wrap; gap: 16px; color: var(--muted); font-size: 12px; margin: 12px 2px 0; }
+  .legend code { font-family: var(--mono); background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; color: var(--ink); }
+
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(330px, 1fr)); gap: 16px; margin-top: 8px; }
+  .entity {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px;
+    padding: 16px 16px 12px; min-width: 0;
+  }
+  .entity > header { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+  .entity .tag {
+    font-size: 10px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent);
+    background: var(--accent-soft); padding: 2px 7px; border-radius: 999px; white-space: nowrap;
+  }
+  .entity .tag.embedded { color: var(--amber); background: transparent; border: 1px dashed currentColor; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; vertical-align: top; padding: 5px 6px; border-bottom: 1px solid var(--line); }
+  th { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  tr:last-child td { border-bottom: none; }
+  td.f { font-family: var(--mono); font-size: 12px; white-space: nowrap; color: var(--ink); }
+  td.t { font-family: var(--mono); font-size: 11px; color: var(--muted); white-space: nowrap; }
+  td.n { color: var(--muted); font-size: 12px; }
+  .entity .foot { margin: 10px 2px 2px; font-size: 12px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; }
+  .entity .foot b { color: var(--ink); font-weight: 600; }
+
+  .rules { display: grid; gap: 16px; margin-top: 8px; }
+  .rule {
+    background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px;
+  }
+  .rule h3 { font-family: var(--sans); font-size: 15px; margin-bottom: 8px; }
+  .rule p { margin: 0 0 10px; color: var(--muted); font-size: 14px; }
+  .rule p:last-child { margin-bottom: 0; }
+  pre.formula {
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.7;
+    background: var(--surface-2); border: 1px solid var(--line); border-radius: 8px;
+    padding: 12px 14px; overflow-x: auto; margin: 0 0 10px; color: var(--ink);
+  }
+  .rule table { margin-top: 6px; }
+  .cols { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+  ul.clean { margin: 6px 0 0; padding-left: 18px; }
+  ul.clean li { margin: 4px 0; font-size: 14px; }
+  ul.clean li::marker { color: var(--accent); }
+  .decisions { columns: 2 320px; column-gap: 28px; margin-top: 6px; }
+  .decisions li { break-inside: avoid; }
+
+  footer {
+    margin-top: 48px; padding-top: 18px; border-top: 1px solid var(--line);
+    color: var(--muted); font-size: 12.5px; display: flex; flex-wrap: wrap; gap: 8px 20px; justify-content: space-between;
+  }
+  code.inline { font-family: var(--mono); font-size: 12px; background: var(--surface); border: 1px solid var(--line); border-radius: 4px; padding: 1px 5px; }
+  @media print {
+    body { background: #fff; }
+    .diagram-card { box-shadow: none; }
+    nav { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="hero">
+    <div class="eyebrow">Design document · v1 · awaiting sign-off</div>
+    <h1>Nanayam data model</h1>
+    <p class="lede">
+      A single-user asset tracker across <strong>SEK</strong>, <strong>LKR</strong>, and <strong>USD</strong>.
+      Amounts are stored in their native currency; every conversion is derived from a dated rate.
+      Savings balances come from transactions; fixed deposits accrue daily and settle once at maturity.
+    </p>
+    <div class="meta">
+      <span>MongoDB · 8 collections + 1 embedded document</span>
+      <span>Java 25 LTS · Spring Boot (latest LTS)</span>
+      <span>React + TypeScript SPA</span>
+      <span>2026-12-09</span>
+    </div>
+  </header>
+
+  <nav>
+    <a href="#diagram">ER diagram</a>
+    <a href="#collections">Collections</a>
+    <a href="#rules">Derived values &amp; invariants</a>
+    <a href="#decisions">Locked decisions</a>
+  </nav>
+
+  <section id="diagram">
+    <h2>Entity–relationship diagram</h2>
+    <p class="sub">
+      <code class="inline">DEPOSIT_TERMS</code> and <code class="inline">INTEREST_TERMS</code> are embedded sub-documents of
+      <code class="inline">accounts</code> (1:1, only when <code class="inline">type = FIXED_DEPOSIT</code> or
+      <code class="inline">MONEY_MARKET</code> respectively); they are drawn separately so the fields are visible.
+      <code class="inline">AUDIT_EVENT</code> references any entity polymorphically and is not wired with FK lines.
+    </p>
+    <div class="diagram-card">
+      <pre class="mermaid">
+erDiagram
+    APP_SETTINGS {
+        string id PK
+        string passwordHash
+        string defaultDisplayCurrency
+        bool categoriesSeeded
+    }
+    SESSION {
+        string id PK
+        string tokenHash
+        datetime expiresAt
+    }
+    ACCOUNT {
+        string id PK
+        string name
+        string institution
+        string type "SAVINGS | CHECKING | MONEY_MARKET | FIXED_DEPOSIT"
+        string currency "SEK | LKR | USD"
+        decimal openingBalance
+        date openingDate
+        string status "ACTIVE | CLOSED | ARCHIVED"
+    }
+    DEPOSIT_TERMS {
+        string accountId PK
+        decimal principal
+        date startDate
+        date endDate
+        decimal grossInterest
+        decimal taxRate
+        decimal taxAmount
+        decimal netInterest
+        decimal impliedAnnualRate
+        string linkedAccountId FK
+        string maturityTransactionId
+    }
+    INTEREST_TERMS {
+        string accountId PK
+        date startDate
+        decimal annualRate
+        decimal taxRate
+    }
+    TRANSACTION {
+        string id PK
+        date date
+        string type "INCOME | EXPENSE | TRANSFER | ADJUSTMENT"
+        string source "MANUAL | RECURRING | FD_MATURITY"
+        string accountId FK
+        decimal amount
+        string currency
+        string toAccountId FK
+        decimal toAmount
+        decimal impliedRate
+        string categoryId FK
+        string description
+        string recurringTemplateId FK
+        string periodKey
+    }
+    CATEGORY {
+        string id PK
+        string name
+        string kind "INCOME | EXPENSE | TRANSFER"
+        string parentId
+        bool archived
+        int sortOrder
+    }
+    RECURRING_TEMPLATE {
+        string id PK
+        string name
+        string type
+        string accountId FK
+        string toAccountId FK
+        decimal amount
+        string categoryId FK
+        string cadence
+        int intervalMonths
+        date startDate
+        date endDate
+        int dayOfMonth
+        bool active
+    }
+    EXCHANGE_RATE {
+        date date PK
+        string base "USD"
+        decimal sek
+        decimal lkr
+        string source
+    }
+    AUDIT_EVENT {
+        string id PK
+        datetime at
+        string entityType
+        string entityId
+        string action
+    }
+
+    ACCOUNT ||--o| DEPOSIT_TERMS : "subtype when FIXED_DEPOSIT"
+    ACCOUNT ||--o| INTEREST_TERMS : "subtype when MONEY_MARKET"
+    ACCOUNT ||--o{ DEPOSIT_TERMS : "payout target"
+    ACCOUNT ||--o{ TRANSACTION : "primary account"
+    ACCOUNT |o--o{ TRANSACTION : "counter account"
+    TRANSACTION }o--o| CATEGORY : "classified by"
+    ACCOUNT ||--o{ RECURRING_TEMPLATE : "source account"
+    RECURRING_TEMPLATE }o--o| CATEGORY : "classified by"
+    RECURRING_TEMPLATE ||--o{ TRANSACTION : "materializes into"
+      </pre>
+    </div>
+    <div class="legend">
+      <span>Cardinality reads left→right: <code>||</code> exactly one · <code>|o</code> zero or one · <code>}o</code> zero or more</span>
+      <span><code>PK</code> unique identifier · <code>FK</code> reference by id</span>
+    </div>
+  </section>
+
+  <section id="collections">
+    <h2>Collections</h2>
+    <p class="sub">Field names are the contract for both the Spring documents and the REST DTOs. Mongo <code class="inline">_id</code> is mapped to <code class="inline">id</code> (UUID string) everywhere.</p>
+
+    <div class="grid">
+
+      <article class="entity">
+        <header><h3>accounts</h3><span class="tag">collection</span></header>
+        <table>
+          <tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+          <tr><td class="f">id</td><td class="t">String</td><td class="n">UUID</td></tr>
+          <tr><td class="f">name</td><td class="t">String</td><td class="n">e.g. "Swedbank Savings"</td></tr>
+          <tr><td class="f">institution</td><td class="t">String?</td><td class="n">free text, e.g. "Commercial Bank"</td></tr>
+          <tr><td class="f">type</td><td class="t">enum</td><td class="n">SAVINGS · CHECKING · MONEY_MARKET · FIXED_DEPOSIT</td></tr>
+          <tr><td class="f">currency</td><td class="t">enum</td><td class="n">SEK · LKR · USD, exactly one</td></tr>
+          <tr><td class="f">openingBalance</td><td class="t">Decimal</td><td class="n">as of openingDate</td></tr>
+          <tr><td class="f">openingDate</td><td class="t">LocalDate</td><td class="n">ISO date, no time</td></tr>
+          <tr><td class="f">status</td><td class="t">enum</td><td class="n">ACTIVE · CLOSED · ARCHIVED</td></tr>
+          <tr><td class="f">deposit</td><td class="t">Object?</td><td class="n">embedded terms, FD only</td></tr>
+          <tr><td class="f">interest</td><td class="t">Object?</td><td class="n">embedded terms, money market only</td></tr>
+          <tr><td class="f">notes</td><td class="t">String?</td><td class="n"></td></tr>
+          <tr><td class="f">createdAt / updatedAt</td><td class="t">Instant</td><td class="n"></td></tr>
+        </table>
+        <p class="foot"><b>Balance is never stored.</b> Savings and checking derive it from transactions; fixed deposits and money market accounts derive it from their accrual formula. Negative balances allowed but flagged.</p>
+      </article>
+
+      <article class="entity">
+        <header><h3>accounts.deposit</h3><span class="tag embedded">embedded 1:1</span></header>
+        <table>
+          <tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+          <tr><td class="f">principal</td><td class="t">Decimal</td><td class="n">= openingBalance for FDs</td></tr>
+          <tr><td class="f">startDate</td><td class="t">LocalDate</td><td class="n">entered by you</td></tr>
+          <tr><td class="f">endDate</td><td class="t">LocalDate</td><td class="n">maturity; end &gt; start</td></tr>
+          <tr><td class="f">grossInterest</td><td class="t">Decimal</td><td class="n">bank-quoted total, source of truth</td></tr>
+          <tr><td class="f">taxRate</td><td class="t">Decimal</td><td class="n">fraction, e.g. 0.05</td></tr>
+          <tr><td class="f">taxAmount</td><td class="t">Decimal</td><td class="n">grossInterest × taxRate</td></tr>
+          <tr><td class="f">netInterest</td><td class="t">Decimal</td><td class="n">grossInterest − taxAmount</td></tr>
+          <tr><td class="f">impliedAnnualRate</td><td class="t">Decimal</td><td class="n">derived, display only</td></tr>
+          <tr><td class="f">linkedAccountId</td><td class="t">String</td><td class="n">required, active, same currency</td></tr>
+          <tr><td class="f">maturityTransactionId</td><td class="t">String?</td><td class="n">set once at maturity</td></tr>
+          <tr><td class="f">rolloverFromId</td><td class="t">String?</td><td class="n">manual rollover link</td></tr>
+        </table>
+        <p class="foot"><b>Terms are immutable after maturity.</b> Edits before maturity are audited; after payout, corrections are adjustment transactions.</p>
+      </article>
+
+      <article class="entity">
+        <header><h3>accounts.interest</h3><span class="tag embedded">embedded 1:1</span></header>
+        <table>
+          <tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+          <tr><td class="f">startDate</td><td class="t">LocalDate</td><td class="n">required, not before openingDate</td></tr>
+          <tr><td class="f">annualRate</td><td class="t">Decimal</td><td class="n">fraction, 8 dp, in (0, 1)</td></tr>
+          <tr><td class="f">taxRate</td><td class="t">Decimal</td><td class="n">fraction, 4 dp, in [0, 1)</td></tr>
+        </table>
+        <p class="foot"><b>Open-ended.</b> No endDate and no payout; the principal is the account's openingBalance. Balance accrues simple daily net interest and never matures.</p>
+      </article>
+
+      <article class="entity">
+        <header><h3>transactions</h3><span class="tag">collection</span></header>
+        <table>
+          <tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+          <tr><td class="f">id</td><td class="t">String</td><td class="n">UUID</td></tr>
+          <tr><td class="f">date</td><td class="t">LocalDate</td><td class="n">back-dating allowed</td></tr>
+          <tr><td class="f">type</td><td class="t">enum</td><td class="n">INCOME · EXPENSE · TRANSFER · ADJUSTMENT</td></tr>
+          <tr><td class="f">source</td><td class="t">enum</td><td class="n">MANUAL · RECURRING · FD_MATURITY</td></tr>
+          <tr><td class="f">accountId</td><td class="t">String</td><td class="n">primary / from-account</td></tr>
+          <tr><td class="f">amount</td><td class="t">Decimal</td><td class="n">&gt; 0, except signed ADJUSTMENT</td></tr>
+          <tr><td class="f">currency</td><td class="t">enum</td><td class="n">denormalized from account</td></tr>
+          <tr><td class="f">toAccountId</td><td class="t">String?</td><td class="n">TRANSFER only</td></tr>
+          <tr><td class="f">toAmount</td><td class="t">Decimal?</td><td class="n">transfer-in currency; = amount same-currency</td></tr>
+          <tr><td class="f">impliedRate</td><td class="t">Decimal?</td><td class="n">toAmount ÷ amount, cross-currency</td></tr>
+          <tr><td class="f">categoryId</td><td class="t">String?</td><td class="n">required for INCOME/EXPENSE</td></tr>
+          <tr><td class="f">originalAmount / originalCurrency / originalRate</td><td class="t">Decimal?/enum?/Decimal?</td><td class="n">foreign card purchases</td></tr>
+          <tr><td class="f">recurringTemplateId</td><td class="t">String?</td><td class="n">provenance</td></tr>
+          <tr><td class="f">periodKey</td><td class="t">String?</td><td class="n">unique with template</td></tr>
+          <tr><td class="f">fdAccountId</td><td class="t">String?</td><td class="n">maturity rows</td></tr>
+          <tr><td class="f">description / tags</td><td class="t">String? / [String]</td><td class="n"></td></tr>
+        </table>
+        <p class="foot"><b>Transfers are one document</b> with both sides; cross-currency stores both amounts and the implied rate you actually received.</p>
+      </article>
+
+      <article class="entity">
+        <header><h3>categories</h3><span class="tag">collection</span></header>
+        <table>
+          <tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+          <tr><td class="f">id</td><td class="t">String</td><td class="n">UUID</td></tr>
+          <tr><td class="f">name</td><td class="t">String</td><td class="n">unique among siblings</td></tr>
+          <tr><td class="f">kind</td><td class="t">enum</td><td class="n">INCOME · EXPENSE · TRANSFER</td></tr>
+          <tr><td class="f">parentId</td><td class="t">String?</td><td class="n">self-reference, max 2 levels</td></tr>
+          <tr><td class="f">archived</td><td class="t">boolean</td><td class="n">hide, never delete</td></tr>
+          <tr><td class="f">sortOrder</td><td class="t">int</td><td class="n">display order</td></tr>
+        </table>
+        <p class="foot">Starter set seeded once on first launch: Housing, Groceries, Transport, Utilities, Dining, Health, Shopping, Entertainment, Travel, Fees, Taxes, Salary, Interest, Transfers, Other — fully editable.</p>
+      </article>
+
+      <article class="entity">
+        <header><h3>recurring_templates</h3><span class="tag">collection</span></header>
+        <table>
+          <tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+          <tr><td class="f">id</td><td class="t">String</td><td class="n">UUID</td></tr>
+          <tr><td class="f">name</td><td class="t">String</td><td class="n">e.g. "Rent"</td></tr>
+          <tr><td class="f">type</td><td class="t">enum</td><td class="n">INCOME · EXPENSE · TRANSFER</td></tr>
+          <tr><td class="f">accountId</td><td class="t">String</td><td class="n">source account</td></tr>
+          <tr><td class="f">toAccountId</td><td class="t">String?</td><td class="n">required for TRANSFER</td></tr>
+          <tr><td class="f">amount</td><td class="t">Decimal</td><td class="n">&gt; 0</td></tr>
+          <tr><td class="f">categoryId</td><td class="t">String?</td><td class="n">required for INCOME/EXPENSE</td></tr>
+          <tr><td class="f">cadence</td><td class="t">enum</td><td class="n">MONTHLY · QUARTERLY · YEARLY · EVERY_N_MONTHS</td></tr>
+          <tr><td class="f">intervalMonths</td><td class="t">int</td><td class="n">1 for monthly, N otherwise</td></tr>
+          <tr><td class="f">startDate / endDate</td><td class="t">LocalDate / ?</td><td class="n">first occurrence / stop</td></tr>
+          <tr><td class="f">dayOfMonth</td><td class="t">int</td><td class="n">1–31, clamped to month length</td></tr>
+          <tr><td class="f">active</td><td class="t">boolean</td><td class="n">pause without deleting</td></tr>
+        </table>
+        <p class="foot"><b>Actuals, not projections.</b> A daily job materializes due periods into real transactions. Future chart segments are computed on read.</p>
+      </article>
+
+      <article class="entity">
+        <header><h3>exchange_rates</h3><span class="tag">collection</span></header>
+        <table>
+          <tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+          <tr><td class="f">id</td><td class="t">String</td><td class="n">= date, ISO</td></tr>
+          <tr><td class="f">date</td><td class="t">LocalDate</td><td class="n">unique</td></tr>
+          <tr><td class="f">base</td><td class="t">String</td><td class="n">always "USD"</td></tr>
+          <tr><td class="f">sek / lkr</td><td class="t">Decimal</td><td class="n">units per 1 USD</td></tr>
+          <tr><td class="f">source</td><td class="t">enum</td><td class="n">FRANKFURTER · FAWAZ_FALLBACK · MANUAL</td></tr>
+          <tr><td class="f">fetchedAt</td><td class="t">Instant</td><td class="n"></td></tr>
+        </table>
+        <p class="foot">One document per calendar date. Missing dates (holidays) use the latest earlier row. Cross rates derived through USD — never stored.</p>
+      </article>
+
+      <article class="entity">
+        <header><h3>audit_events</h3><span class="tag">collection</span></header>
+        <table>
+          <tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+          <tr><td class="f">id</td><td class="t">String</td><td class="n">UUID</td></tr>
+          <tr><td class="f">at</td><td class="t">Instant</td><td class="n"></td></tr>
+          <tr><td class="f">entityType</td><td class="t">enum</td><td class="n">ACCOUNT · TRANSACTION · CATEGORY · TEMPLATE</td></tr>
+          <tr><td class="f">entityId</td><td class="t">String</td><td class="n"></td></tr>
+          <tr><td class="f">action</td><td class="t">enum</td><td class="n">CREATE · UPDATE · DELETE · MATURE</td></tr>
+          <tr><td class="f">changes</td><td class="t">[Object]</td><td class="n">field, before, after</td></tr>
+        </table>
+        <p class="foot">Append-only. Every edit to dated data is traceable, which is what makes back-dating safe.</p>
+      </article>
+
+      <article class="entity">
+        <header><h3>sessions</h3><span class="tag">collection</span></header>
+        <table>
+          <tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+          <tr><td class="f">id</td><td class="t">String</td><td class="n">UUID</td></tr>
+          <tr><td class="f">tokenHash</td><td class="t">String</td><td class="n">SHA-256 of cookie token</td></tr>
+          <tr><td class="f">createdAt</td><td class="t">Instant</td><td class="n"></td></tr>
+          <tr><td class="f">expiresAt</td><td class="t">Instant</td><td class="n">30-day sliding; TTL index</td></tr>
+        </table>
+        <p class="foot">Server-side sessions; cookie is HttpOnly, SameSite=Lax, Secure under HTTPS.</p>
+      </article>
+
+      <article class="entity">
+        <header><h3>app_settings</h3><span class="tag">singleton</span></header>
+        <table>
+          <tr><th>Field</th><th>Type</th><th>Notes</th></tr>
+          <tr><td class="f">id</td><td class="t">String</td><td class="n">fixed "settings"</td></tr>
+          <tr><td class="f">passwordHash</td><td class="t">String</td><td class="n">BCrypt, set on first run</td></tr>
+          <tr><td class="f">defaultDisplayCurrency</td><td class="t">enum</td><td class="n">SEK</td></tr>
+          <tr><td class="f">categoriesSeeded</td><td class="t">boolean</td><td class="n">seed exactly once</td></tr>
+        </table>
+        <p class="foot">No user collection: the app is explicitly single-user. Display-currency preference also persists in the browser.</p>
+      </article>
+
+    </div>
+  </section>
+
+  <section id="rules">
+    <h2>Derived values &amp; invariants</h2>
+    <p class="sub">Nothing derived is stored: balances, accruals, conversions, and forecast points are computed on read from immutable facts plus dated rates.</p>
+
+    <div class="rules">
+
+      <div class="rule">
+        <h3>Balance as of a date</h3>
+        <pre class="formula">SAVINGS / CHECKING
+balance(d) = openingBalance + Σ effect(t)   for t.date ≤ d
+
+FIXED_DEPOSIT
+progress(d) = clamp( days(startDate, d) / days(startDate, endDate), 0, 1 )
+balance(d)  = startDate ≤ d &lt; endDate  →  principal + netInterest × progress(d)
+            = otherwise                 →  0
+
+MONEY_MARKET
+days(d)     = days(startDate, d), 0 before startDate
+gross(d)    = principal × annualRate × days / 365   (HALF_UP, 2 dp)
+tax(d)      = gross × taxRate                        (HALF_UP, 2 dp)
+balance(d)  = startDate ≤ d  →  principal + gross(d) − tax(d)
+            = otherwise      →  0</pre>
+        <p>The maturity transaction credits the linked account on <code class="inline">endDate</code>; the deposit is valued at zero from that date, so net worth never double-counts or drops. Money market accounts have no maturity or payout, so they accrue linearly with no end date.</p>
+      </div>
+
+      <div class="rule">
+        <h3>Transaction effects on balances</h3>
+        <table>
+          <tr><th>Type</th><th>Primary account</th><th>Counter account</th></tr>
+          <tr><td class="f">INCOME</td><td class="n">+ amount</td><td class="n">—</td></tr>
+          <tr><td class="f">EXPENSE</td><td class="n">− amount</td><td class="n">—</td></tr>
+          <tr><td class="f">TRANSFER</td><td class="n">− amount</td><td class="n">+ toAmount</td></tr>
+          <tr><td class="f">ADJUSTMENT</td><td class="n">+ signed amount (+/−)</td><td class="n">—</td></tr>
+        </table>
+        <p>Adjustments carry a required note, are excluded from income/expense reports, and are the only way to correct a drifted balance.</p>
+      </div>
+
+      <div class="rule">
+        <h3>Currency conversion &amp; net worth</h3>
+        <pre class="formula">rates are "units of currency per 1 USD"
+
+to(C, d)        = amount(X) × usdRate(C, d) / usdRate(X, d)
+usdRate(X, d)   = latest stored rate dated ≤ d        (forward-fill)
+
+netWorth(C, d)  = Σ over active accounts of balance(d) × usdRate(C, d) / usdRate(account.currency, d)</pre>
+        <p>Native amounts are immutable. Changing a historical rate or backfilling a date re-values the series but never rewrites stored money.</p>
+      </div>
+
+      <div class="rule">
+        <h3>Fixed-deposit accrual &amp; tax</h3>
+        <pre class="formula">taxAmount        = round(grossInterest × taxRate, 2)
+netInterest      = grossInterest − taxAmount
+impliedAnnualRate = grossInterest / principal × 365 / days(startDate, endDate)
+
+maturity payout (endDate):
+  TRANSFER principal      FD → linkedAccount   (no income report impact)
+  INCOME   netInterest    → linkedAccount      (category: Interest)</pre>
+        <p>Tax is withheld at source: it is recorded on the deposit (gross, rate, tax, net) but never appears as a cash transaction. The chart accrues the net figure, so the maturity value matches cash exactly.</p>
+      </div>
+
+      <div class="rule">
+        <h3>Recurring materialization &amp; idempotency</h3>
+        <ul class="clean">
+          <li>Daily job at 00:05 Europe/Stockholm materializes every due period from its <code class="inline">startDate</code>, clamping <code class="inline">dayOfMonth</code> (31 → last day of shorter months).</li>
+          <li>Unique index on <code class="inline">(recurringTemplateId, periodKey)</code> makes generation safe to re-run; <code class="inline">periodKey</code> is the ISO due date.</li>
+          <li>Missed runs are caught up on startup; nothing is lost if the server was off.</li>
+          <li>FD maturity is guarded by atomically setting <code class="inline">maturityTransactionId</code>; the job skips already-matured deposits.</li>
+          <li>Rate polling upserts by date, so re-fetching a day is harmless.</li>
+        </ul>
+      </div>
+
+      <div class="rule">
+        <h3>Jobs</h3>
+        <table>
+          <tr><th>Time (Stockholm)</th><th>Job</th></tr>
+          <tr><td class="f">00:05 daily</td><td class="n">Materialize recurring periods · mature due FDs</td></tr>
+          <tr><td class="f">07:00 daily</td><td class="n">Fetch Frankfurter rates · backfill any missing dates</td></tr>
+          <tr><td class="f">on startup</td><td class="n">Idempotent catch-up of both</td></tr>
+        </table>
+      </div>
+
+      <div class="rule">
+        <h3>Indexes</h3>
+        <pre class="formula">accounts              { type, status } · { currency }
+transactions          { accountId, date } · { toAccountId, date } · { categoryId, date }
+                      { date } · { recurringTemplateId, periodKey } UNIQUE SPARSE
+recurring_templates   { active, startDate }
+exchange_rates        { date } UNIQUE
+sessions              { tokenHash } UNIQUE · { expiresAt } TTL
+categories            { parentId, sortOrder }
+audit_events          { entityType, entityId, at: -1 }</pre>
+      </div>
+
+      <div class="rule">
+        <h3>Validation rules</h3>
+        <ul class="clean">
+          <li>Amounts &gt; 0; adjustments signed and non-zero; currency must match the account.</li>
+          <li>Transfers: accounts differ; same-currency <code class="inline">toAmount = amount</code>; cross-currency requires <code class="inline">toAmount &gt; 0</code> and derives <code class="inline">impliedRate</code>.</li>
+          <li>Income/expense require a category whose kind matches; transfers and adjustments do not use categories.</li>
+          <li>FD: <code class="inline">endDate &gt; startDate</code>, <code class="inline">grossInterest ≥ 0</code>, <code class="inline">0 ≤ taxRate &lt; 1</code>, linked account active / same currency / not itself.</li>
+          <li>Recurring: <code class="inline">intervalMonths ≥ 1</code>, <code class="inline">startDate ≤ endDate</code>, transfers require <code class="inline">toAccountId</code>.</li>
+          <li>Deposit financial terms frozen once <code class="inline">maturityTransactionId</code> is set.</li>
+        </ul>
+      </div>
+
+      <div class="rule">
+        <h3>Precision &amp; rounding</h3>
+        <ul class="clean">
+          <li>Java <code class="inline">BigDecimal</code> ↔ Mongo <code class="inline">Decimal128</code>; never <code class="inline">double</code>.</li>
+          <li>Amounts: scale 2 · tax rate: scale 4 (stored as a fraction) · FX rates: scale 8.</li>
+          <li>Rounding: <code class="inline">HALF_UP</code>, applied only at conversion or display boundaries — not at storage.</li>
+          <li>Dates are ISO calendar dates (<code class="inline">LocalDate</code>); no time-of-day, no zone math on business dates.</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+
+  <section id="decisions">
+    <h2>Decisions locked in this round</h2>
+    <p class="sub">Everything below was confirmed in the design interview; the data model above implements it.</p>
+    <ul class="clean decisions">
+      <li>Single user, one password (BCrypt), 30-day server-side session, no registration.</li>
+      <li>Self-hostable via Docker Compose; scheduler lives in the backend so it runs wherever the app runs.</li>
+      <li>MongoDB document store; latest LTS JDK / Spring Boot / Node toolchain.</li>
+      <li>Assets only: savings, checking, fixed deposits, money market. Liabilities deferred.</li>
+      <li>One currency per account; cross-currency movement is a transfer between accounts.</li>
+      <li>Native-currency amounts; daily USD-based rates from Frankfurter v2; forward-fill; manual override allowed.</li>
+      <li>Bank-quoted gross interest + tax rate = net; daily linear accrual; one payout at maturity; auto-close; manual rollover link.</li>
+      <li>Balances derived; adjustments are transactions; negative balances allowed but flagged.</li>
+      <li>Recurring templates materialize idempotently; future projection on the chart only.</li>
+      <li>Categories: two levels, typed (income / expense / transfer), seeded starter set, budgets deferred.</li>
+      <li>Reporting currency defaults to SEK with a toggle to LKR or USD; preference persisted.</li>
+      <li>Net-worth history converts each point at that date's rate (includes FX effect).</li>
+      <li>v1 screens: dashboard, transactions, account detail, categories, settings.</li>
+      <li>Exports: full JSON, transactions CSV, documented Mongo volume backup.</li>
+      <li>Calendar dates only; jobs run in Europe/Stockholm time; catch-up on startup.</li>
+      <li>Chart ranges 1M / 6M / 1Y / 5Y / All; daily up to 1Y, monthly beyond.</li>
+    </ul>
+  </section>
+
+  <footer>
+    <span>Nanayam design document · v1 · 2026-12-09</span>
+    <span>No application code written yet — waiting for sign-off.</span>
+  </footer>
+
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/mermaid@10.9.1/dist/mermaid.min.js"></script>
+<script>
+  mermaid.initialize({
+    startOnLoad: true,
+    theme: "base",
+    themeVariables: {
+      fontFamily: 'ui-monospace, "Cascadia Code", Consolas, monospace',
+      fontSize: "12px",
+      primaryColor: "#eef5f0",
+      primaryBorderColor: "#7fa48f",
+      primaryTextColor: "#18211c",
+      lineColor: "#8aa093",
+      tertiaryColor: "#f7f9f6"
+    },
+    er: { useMaxWidth: false, diagramPadding: 24, layoutDirection: "TB" }
+  });
+</script>
+</body>
+</html>

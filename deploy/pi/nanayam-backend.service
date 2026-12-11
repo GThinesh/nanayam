@@ -1,0 +1,19 @@
+[Unit]
+Description=Nanayam backend
+After=network-online.target nanayam-mongo.service
+Wants=network-online.target
+Requires=nanayam-mongo.service
+
+[Service]
+User=nanayam
+Group=nanayam
+WorkingDirectory=/opt/nanayam/backend
+EnvironmentFile=/etc/nanayam/backend.env
+ExecStart=/usr/bin/java -Xms64m -Xmx256m -XX:MaxMetaspaceSize=128m -XX:+ExitOnOutOfMemoryError -Dfile.encoding=UTF-8 -jar /opt/nanayam/backend/app.jar
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

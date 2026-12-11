@@ -1,0 +1,29 @@
+spring:
+  application:
+    name: nanayam
+  mongodb:
+    uri: ${MONGODB_URI:mongodb://localhost:27017/nanayam}
+    auto-index-creation: true
+  jackson:
+    datatype:
+      datetime:
+        write-dates-as-timestamps: false
+  mvc:
+    problemdetails:
+      enabled: false
+
+server:
+  port: ${PORT:8080}
+  error:
+    include-message: always
+
+app:
+  auth:
+    cookie-secure: ${COOKIE_SECURE:false}
+    session-days: ${SESSION_DAYS:30}
+    login-max-attempts: ${LOGIN_MAX_ATTEMPTS:5}
+    login-window-minutes: ${LOGIN_WINDOW_MINUTES:15}
+  frankfurter:
+    base-url: ${FRANKFURTER_BASE_URL:https://api.frankfurter.dev}
+  scheduling:
+    zone: ${APP_TIMEZONE:Europe/Stockholm}

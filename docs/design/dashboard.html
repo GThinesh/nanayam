@@ -1,0 +1,276 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nanayam · Overview</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">MV</span>
+      <span class="brand-name">Nanayam</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="dashboard.html" aria-current="page">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="3" width="6" height="6"/><rect x="11" y="3" width="6" height="6"/><rect x="3" y="11" width="6" height="6"/><rect x="11" y="11" width="6" height="6"/></svg>
+        Overview
+      </a>
+      <a href="transactions.html">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 6h14M3 10h9M3 14h6"/><path d="M14 12l3 2-3 2"/></svg>
+        Transactions
+      </a>
+      <a href="account-fd.html">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8l7-4 7 4"/><path d="M4 8v7h12V8"/><path d="M7 10v4M10 10v4M13 10v4"/></svg>
+        Accounts
+      </a>
+      <a href="categories.html">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 4h8l6 6-6 6-8-8z"/><circle cx="7" cy="8" r="1.2"/></svg>
+        Categories
+      </a>
+      <a href="settings.html">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 6h14M3 14h14"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>
+        Settings
+      </a>
+    </nav>
+    <div class="rail-foot">
+      <div>Rates updated</div>
+      <div class="rate-line">9 Dec 2026, 07:00</div>
+      <div class="rate-line">1 USD = 10.35 SEK</div>
+      <div class="rate-line">1 USD = 332.90 LKR</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <p class="page-kicker">The ledger</p>
+        <h1>Overview</h1>
+      </div>
+      <div class="topbar-actions">
+        <div class="cur-switch" role="group" aria-label="Display currency">
+          <button data-cur="SEK" aria-pressed="true">SEK</button>
+          <button data-cur="LKR" aria-pressed="false">LKR</button>
+          <button data-cur="USD" aria-pressed="false">USD</button>
+        </div>
+        <button class="btn primary" type="button" data-open-slip>Record entry</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <section class="balance-band">
+        <svg class="guilloche" data-guilloche aria-hidden="true"></svg>
+        <div class="balance-label">Net worth today</div>
+        <div class="balance-figure">
+          <span class="balance-amount" data-sek="181962" data-decimals="0" data-bare="true">181,962</span>
+          <span class="balance-cur" data-cur-label>SEK</span>
+        </div>
+        <div class="balance-meta">
+          <span><span class="delta">+2.1%</span> since November</span>
+          <span>5 accounts in 3 currencies</span>
+          <span>Rates from 9 Dec 2026, 07:00</span>
+        </div>
+      </section>
+
+      <div class="cols">
+        <div>
+          <section class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">Wealth over time</h2>
+              <div class="range" role="group" aria-label="Chart range">
+                <button type="button" data-range="1M">1M</button>
+                <button type="button" data-range="6M">6M</button>
+                <button type="button" data-range="1Y" aria-pressed="true">1Y</button>
+                <button type="button" data-range="5Y">5Y</button>
+                <button type="button" data-range="All">All</button>
+              </div>
+            </div>
+            <svg id="networth-chart" class="chart" aria-label="Net worth over time"></svg>
+            <p class="chart-note">The dashed line projects twelve months from recurring entries and deposit accrual. <span class="proj-key">Projection</span></p>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">Cash flow</h2>
+              <span class="panel-sub">Last six months</span>
+            </div>
+            <svg id="cashflow-chart" class="chart" aria-label="Monthly income and expenses"></svg>
+            <p class="chart-note">Blue bars are income, red bars are spending. Transfers between your own accounts are left out.</p>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">Accounts</h2>
+              <span class="panel-sub">Balances in their own currency</span>
+            </div>
+            <table class="ledger-table">
+              <thead>
+                <tr>
+                  <th>Account</th>
+                  <th class="hide-sm">Type</th>
+                  <th class="num">Balance</th>
+                  <th class="hide-sm">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div class="acct-name">Swedbank Everyday</div>
+                    <div class="acct-sub">Swedbank · savings</div>
+                  </td>
+                  <td class="hide-sm"><span class="chip">Savings</span></td>
+                  <td class="num">
+                    <span class="native">SEK 84,320.00</span>
+                    <span class="converted" data-native="84320" data-currency="SEK">≈</span>
+                  </td>
+                  <td class="hide-sm"><span class="chip green">Active</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="acct-name">Commercial Bank Savings</div>
+                    <div class="acct-sub">Commercial Bank · savings</div>
+                  </td>
+                  <td class="hide-sm"><span class="chip">Savings</span></td>
+                  <td class="num">
+                    <span class="native">LKR 412,000.00</span>
+                    <span class="converted" data-native="412000" data-currency="LKR">≈</span>
+                  </td>
+                  <td class="hide-sm"><span class="chip green">Active</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <a class="acct-link" href="account-fd.html">
+                      <div class="acct-name">Commercial Bank Fixed Deposit</div>
+                      <div class="acct-sub">12 months · matures 1 Mar 2027</div>
+                    </a>
+                  </td>
+                  <td class="hide-sm"><span class="chip blue">Fixed</span></td>
+                  <td class="num">
+                    <span class="native">LKR 1,286,983.16</span>
+                    <span class="converted" data-native="1286983.16" data-currency="LKR">≈</span>
+                  </td>
+                  <td class="hide-sm"><span class="chip ochre">Matures 1 Mar</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="acct-name">Wise USD</div>
+                    <div class="acct-sub">Wise · savings</div>
+                  </td>
+                  <td class="hide-sm"><span class="chip">Savings</span></td>
+                  <td class="num">
+                    <span class="native">USD 4,210.55</span>
+                    <span class="converted" data-native="4210.55" data-currency="USD">≈</span>
+                  </td>
+                  <td class="hide-sm"><span class="chip green">Active</span></td>
+                </tr>
+                <tr>
+                  <td>
+                    <div class="acct-name">Checking</div>
+                    <div class="acct-sub">Wallet · checking</div>
+                  </td>
+                  <td class="hide-sm"><span class="chip">Checking</span></td>
+                  <td class="num">
+                    <span class="native">SEK 1,240.00</span>
+                    <span class="converted" data-native="1240" data-currency="SEK">≈</span>
+                  </td>
+                  <td class="hide-sm"><span class="chip green">Active</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </section>
+        </div>
+
+        <div>
+          <aside class="slip" id="quick-add" aria-label="New entry">
+            <div class="slip-head">
+              <h2 class="slip-title">New entry</h2>
+              <p class="slip-note">Goes straight into the ledger.</p>
+            </div>
+            <form class="slip-body" data-template-form="Entry recorded in this template">
+              <div class="seg" data-seg role="group" aria-label="Entry type">
+                <button type="button" aria-pressed="true">Expense</button>
+                <button type="button" aria-pressed="false">Income</button>
+                <button type="button" aria-pressed="false">Transfer</button>
+              </div>
+              <div class="field">
+                <label for="q-date">Date</label>
+                <input id="q-date" type="date" value="2026-12-09">
+              </div>
+              <div class="field">
+                <label for="q-amount">Amount</label>
+                <div class="amount-input">
+                  <input id="q-amount" inputmode="decimal" value="482.35">
+                  <span class="cur">SEK</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="q-account">Account</label>
+                <select id="q-account">
+                  <option>Swedbank Everyday · SEK</option>
+                  <option>Commercial Bank Savings · LKR</option>
+                  <option>Wise USD · USD</option>
+                  <option>Checking · SEK</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="q-category">Category</label>
+                <select id="q-category">
+                  <option>Groceries</option>
+                  <option>Housing</option>
+                  <option>Dining</option>
+                  <option>Transport</option>
+                  <option>Utilities</option>
+                  <option>Health</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="q-note">Note</label>
+                <input id="q-note" placeholder="ICA Nära, lunch">
+              </div>
+              <label class="check-row"><input type="checkbox"> Repeat monthly</label>
+              <button class="btn primary" type="submit">Record entry</button>
+            </form>
+          </aside>
+
+          <section class="panel upcoming">
+            <div class="panel-head">
+              <h2 class="panel-title">Coming up</h2>
+              <span class="panel-sub">Next 90 days</span>
+            </div>
+            <ul>
+              <li>
+                <time>25 Dec</time>
+                <span>Salary<span class="item-sub">Recurring · Swedbank Everyday</span></span>
+                <span class="amt pos">+42,500 kr</span>
+              </li>
+              <li>
+                <time>31 Dec</time>
+                <span>Rent<span class="item-sub">Recurring · Housing</span></span>
+                <span class="amt neg">−9,850 kr</span>
+              </li>
+              <li>
+                <time>1 Mar</time>
+                <span>Deposit matures<span class="item-sub">Commercial Bank · linked to savings</span></span>
+                <span class="amt">1,318,281 LKR</span>
+              </li>
+              <li>
+                <time>Daily</time>
+                <span>Rates refresh<span class="item-sub">Frankfurter · 07:00 Stockholm</span></span>
+                <span class="amt">—</span>
+              </li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="slip-backdrop"></div>
+<button class="fab" type="button" data-open-slip>Record entry</button>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>

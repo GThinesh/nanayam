@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="en" data-theme="ink">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nanayam · Categories</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div class="app">
+  <aside class="rail">
+    <a class="brand" href="index.html">
+      <span class="brand-mark">MV</span>
+      <span class="brand-name">Nanayam</span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="dashboard.html">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="3" width="6" height="6"/><rect x="11" y="3" width="6" height="6"/><rect x="3" y="11" width="6" height="6"/><rect x="11" y="11" width="6" height="6"/></svg>
+        Overview
+      </a>
+      <a href="transactions.html">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 6h14M3 10h9M3 14h6"/><path d="M14 12l3 2-3 2"/></svg>
+        Transactions
+      </a>
+      <a href="account-fd.html">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 8l7-4 7 4"/><path d="M4 8v7h12V8"/><path d="M7 10v4M10 10v4M13 10v4"/></svg>
+        Accounts
+      </a>
+      <a href="categories.html" aria-current="page">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 4h8l6 6-6 6-8-8z"/><circle cx="7" cy="8" r="1.2"/></svg>
+        Categories
+      </a>
+      <a href="settings.html">
+        <svg class="ico" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M3 6h14M3 14h14"/><circle cx="7" cy="6" r="2"/><circle cx="13" cy="14" r="2"/></svg>
+        Settings
+      </a>
+    </nav>
+    <div class="rail-foot">
+      <div>Rates updated</div>
+      <div class="rate-line">9 Dec 2026, 07:00</div>
+      <div class="rate-line">1 USD = 10.35 SEK</div>
+      <div class="rate-line">1 USD = 332.90 LKR</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <p class="page-kicker">Structure</p>
+        <h1>Categories</h1>
+      </div>
+      <div class="topbar-actions">
+        <button class="btn primary" type="button" data-focus="#cat-name">New category</button>
+      </div>
+    </header>
+
+    <div class="content">
+      <p class="note" style="max-width: 780px; margin: 0 0 8px;">Every entry gets one category. The kind drives the reports. Expenses count in cash flow, transfers stay out of it, income adds to it.</p>
+
+      <div class="cols">
+        <div>
+          <section class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">Category tree</h2>
+              <div class="cat-kind" role="group" aria-label="Filter by kind">
+                <button type="button" data-cat-kind="all" aria-pressed="true">All</button>
+                <button type="button" data-cat-kind="expense" aria-pressed="false">Expense</button>
+                <button type="button" data-cat-kind="income" aria-pressed="false">Income</button>
+                <button type="button" data-cat-kind="transfer" aria-pressed="false">Transfer</button>
+              </div>
+            </div>
+
+            <ul class="cat-tree" id="cat-tree">
+              <li data-kind="expense">
+                <div class="cat-row">
+                  <span class="color-dot" style="background: #a9762a"></span>
+                  <div>
+                    <div class="cat-name">Housing</div>
+                    <div class="cat-sub">Expense · 2 children</div>
+                  </div>
+                  <div class="cat-count">60 entries</div>
+                  <div class="cat-amount">143,000 kr</div>
+                  <div class="cat-actions"><button type="button">Edit</button><button type="button">Archive</button></div>
+                </div>
+                <ul class="cat-children">
+                  <li>
+                    <div class="cat-row">
+                      <span class="color-dot" style="background: #b98a3c"></span>
+                      <div><div class="cat-name">Rent</div><div class="cat-sub">Expense</div></div>
+                      <div class="cat-count">12 entries</div>
+                      <div class="cat-amount">118,200 kr</div>
+                      <div class="cat-actions"><button type="button">Edit</button><button type="button">Archive</button></div>
+                    </div>
+                  </li>
+                  <li>
+                    <div class="cat-row">
+                      <span class="color-dot" style="background: #c9a05a"></span>
+                      <div><div class="cat-name">Utilities</div><div class="cat-sub">Expense</div></div>
+                      <div class="cat-count">48 entries</div>
+                      <div class="cat-amount">24,800 kr</div>
+                      <div class="cat-actions"><button type="button">Edit</button><button type="button">Archive</button></div>
+                    </div>
+                  </li>
+                </ul>
+              </li>
+
+              <li data-kind="expense">
+                <div class="cat-row">
+                  <span class="color-dot" style="background: #2e6a4d"></span>
+                  <div><div class="cat-name">Groceries</div><div class="cat-sub">Expense</div></div>
+                  <div class="cat-count">62 entries</div>
+                  <div class="cat-amount">31,420 kr</div>
+                  <div class="cat-actions"><button type="button">Edit</button><button type="button">Archive</button></div>
+                </div>
+              </li>
+
+              <li data-kind="expense">
+                <div class="cat-row">
+                  <span class="color-dot" style="background: #a9762a"></span>
+                  <div><div class="cat-name">Transport</div><div class="cat-sub">Expense · 2 children</div></div>
+                  <div class="cat-count">38 entries</div>
+                  <div class="cat-amount">12,960 kr</div>
+                  <div class="cat-actions"><button type="button">Edit</button><button type="button">Archive</button></div>
+                </div>
+                <ul class="cat-children">
+                  <li>
+                    <div class="cat-row">
+                      <span class="color-dot" style="background: #b98a3c"></span>
+                      <div><div class="cat-name">Fuel</div><div class="cat-sub">Expense</div></div>
+                      <div class="cat-count">6 entries</div>
+                      <div class="cat-amount">5,410 kr</div>
+                      <div class="cat-actions"><button type="button">Edit</button><button type="button">Archive</button></div>
+                    </div>
+                  </li>
+                  <li>
+                    <div class="cat-row">
+                      <span class="color-dot" style="background: #c9a05a"></span>
+                      <div><div class="cat-name">Public transport</div><div class="cat-sub">Expense</div></div>
+                      <div class="cat-count">32 entries</div>
+                      <div class="cat-amount">7,550 kr</div>
+                      <div class="cat-actions"><button type="button">Edit</button><button type="button">Archive</button></div>
+                    </div>
+                  </li>
+                </ul>
+              </li>
+
+              <li data-kind="expense">
+                <div class="cat-row">
+                  <span class="color-dot" style="background: #9e3f2c"></span>
+                  <div><div class="cat-name">Dining</div><div class="cat-sub">Expense</div></div>
+                  <div class="cat-count">44 entries</div>
+                  <div class="cat-amount">18,730 kr</div>
+                  <div class="cat-actions"><button type="button">Edit</button><button type="button">Archive</button></div>
+                </div>
+              </li>
+
+              <li data-kind="expense">
+                <div class="cat-row">
+                  <span class="color-dot" style="background: #52615c"></span>
+                  <div><div class="cat-name">Health</div><div class="cat-sub">Expense</div></div>
+                  <div class="cat-count">9 entries</div>
+                  <div class="cat-amount">3,410 kr</div>
+                  <div class="cat-actions"><button type="button">Edit</button><button type="button">Archive</button></div>
+                </div>
+              </li>
+
+              <li data-kind="expense">
+                <div class="cat-row">
+                  <span class="color-dot" style="background: #1d5a6b"></span>
+                  <div><div class="cat-name">Shopping</div><div class="cat-sub">Expense</div></div>
+                  <div class="cat-count">12 entries</div>
+                  <div class="cat-amount">9,280 kr</div>
+                  <div class="cat-actions"><button type="button">Edit</button><button type="button">Archive</button></div>
+                </div>
+              </li>
+
+              <li data-kind="expense">
+                <div class="cat-row">
+                  <span class="color-dot" style="background: #9e3f2c"></span>
+                  <div><div class="cat-name">Travel</div><div class="cat-sub">Expense</div></div>
+                  <div class="cat-count">4 entries</div>
+                  <div class="cat-amount">22,600 kr</div>
+                  <div class="cat-actions"><button type="button">Edit</button><button type="button">Archive</button></div>
+                </div>
+              </li>
+
+              <li data-kind="income">
+                <div class="cat-row">
+                  <span class="color-dot" style="background: #1d5a6b"></span>
+                  <div><div class="cat-name">Salary</div><div class="cat-sub">Income</div></div>
+                  <div class="cat-count">12 entries</div>
+                  <div class="cat-amount">510,000 kr</div>
+                  <div class="cat-actions"><button type="button">Edit</button><button type="button">Archive</button></div>
+                </div>
+              </li>
+
+              <li data-kind="income">
+                <div class="cat-row">
+                  <span class="color-dot" style="background: #2e6a4d"></span>
+                  <div><div class="cat-name">Interest</div><div class="cat-sub">Income · payout at deposit maturity</div></div>
+                  <div class="cat-count">0 entries</div>
+                  <div class="cat-amount">—</div>
+                  <div class="cat-actions"><button type="button">Edit</button><button type="button">Archive</button></div>
+                </div>
+              </li>
+
+              <li data-kind="income">
+                <div class="cat-row">
+                  <span class="color-dot" style="background: #143f4b"></span>
+                  <div><div class="cat-name">Other income</div><div class="cat-sub">Income</div></div>
+                  <div class="cat-count">5 entries</div>
+                  <div class="cat-amount">18,400 kr</div>
+                  <div class="cat-actions"><button type="button">Edit</button><button type="button">Archive</button></div>
+                </div>
+              </li>
+
+              <li data-kind="transfer">
+                <div class="cat-row">
+                  <span class="color-dot" style="background: #7c8a82"></span>
+                  <div><div class="cat-name">Internal transfer</div><div class="cat-sub">Transfer · stays out of cash flow</div></div>
+                  <div class="cat-count">24 entries</div>
+                  <div class="cat-amount">not counted</div>
+                  <div class="cat-actions"><button type="button">Edit</button><button type="button">Archive</button></div>
+                </div>
+              </li>
+
+              <li data-kind="transfer">
+                <div class="cat-row">
+                  <span class="color-dot" style="background: #7c8a82"></span>
+                  <div><div class="cat-name">Currency exchange</div><div class="cat-sub">Transfer · stays out of cash flow</div></div>
+                  <div class="cat-count">9 entries</div>
+                  <div class="cat-amount">not counted</div>
+                  <div class="cat-actions"><button type="button">Edit</button><button type="button">Archive</button></div>
+                </div>
+              </li>
+            </ul>
+
+            <details class="archived">
+              <summary>Archived · 3</summary>
+              <ul class="cat-tree">
+                <li>
+                  <div class="cat-row">
+                    <span class="color-dot" style="background: #b9ae95"></span>
+                    <div><div class="cat-name">Crypto</div><div class="cat-sub">Expense · archived Feb 2026</div></div>
+                    <div class="cat-count">—</div>
+                    <div class="cat-amount">—</div>
+                    <div class="cat-actions"><button type="button">Restore</button></div>
+                  </div>
+                </li>
+                <li>
+                  <div class="cat-row">
+                    <span class="color-dot" style="background: #b9ae95"></span>
+                    <div><div class="cat-name">Gifts</div><div class="cat-sub">Expense · archived Jan 2026</div></div>
+                    <div class="cat-count">—</div>
+                    <div class="cat-amount">—</div>
+                    <div class="cat-actions"><button type="button">Restore</button></div>
+                  </div>
+                </li>
+                <li>
+                  <div class="cat-row">
+                    <span class="color-dot" style="background: #b9ae95"></span>
+                    <div><div class="cat-name">Old bank fees</div><div class="cat-sub">Expense · archived Dec 2025</div></div>
+                    <div class="cat-count">—</div>
+                    <div class="cat-amount">—</div>
+                    <div class="cat-actions"><button type="button">Restore</button></div>
+                  </div>
+                </li>
+              </ul>
+            </details>
+          </section>
+        </div>
+
+        <div>
+          <section class="panel">
+            <div class="panel-head">
+              <h2 class="panel-title">New category</h2>
+              <span class="panel-sub">Two levels maximum</span>
+            </div>
+            <form class="slip-body" style="padding: 0;" data-template-form="Category added in this template">
+              <div class="field">
+                <label for="cat-name">Name</label>
+                <input id="cat-name" placeholder="e.g. Insurance">
+              </div>
+              <div class="field">
+                <label for="cat-parent">Parent</label>
+                <select id="cat-parent">
+                  <option>None, top level</option>
+                  <option>Housing</option>
+                  <option>Transport</option>
+                </select>
+              </div>
+              <div class="field">
+                <label>Kind</label>
+                <div class="seg" data-seg role="group" aria-label="Category kind">
+                  <button type="button" aria-pressed="true">Expense</button>
+                  <button type="button" aria-pressed="false">Income</button>
+                  <button type="button" aria-pressed="false">Transfer</button>
+                </div>
+              </div>
+              <div class="field">
+                <label>Colour</label>
+                <div class="swatches">
+                  <button type="button" class="swatch-dot" style="background: #2e6a4d" aria-pressed="true" aria-label="Green"></button>
+                  <button type="button" class="swatch-dot" style="background: #1d5a6b" aria-pressed="false" aria-label="Blue"></button>
+                  <button type="button" class="swatch-dot" style="background: #a9762a" aria-pressed="false" aria-label="Ochre"></button>
+                  <button type="button" class="swatch-dot" style="background: #9e3f2c" aria-pressed="false" aria-label="Red"></button>
+                  <button type="button" class="swatch-dot" style="background: #52615c" aria-pressed="false" aria-label="Slate"></button>
+                </div>
+              </div>
+              <button class="btn primary" type="submit">Add category</button>
+            </form>
+          </section>
+
+          <section class="panel">
+            <div class="panel-head"><h2 class="panel-title">How kinds behave</h2></div>
+            <dl class="definition-list">
+              <dt>Expense</dt><dd>Subtracts from cash flow. Needs a category on each entry.</dd>
+              <dt>Income</dt><dd>Adds to cash flow. Salary, interest, other income.</dd>
+              <dt>Transfer</dt><dd>Moves money between your accounts and stays out of both totals.</dd>
+              <dt>Adjustment</dt><dd>Not a category. It corrects a balance and carries a note.</dd>
+            </dl>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
