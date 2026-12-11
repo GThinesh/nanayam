@@ -8,11 +8,13 @@ import com.thinesh.domain.CategoryKind;
 import com.thinesh.domain.CurrencyCode;
 import com.thinesh.domain.DepositTerms;
 import com.thinesh.domain.ExchangeRate;
+import com.thinesh.domain.InterestTerms;
 import com.thinesh.domain.Transaction;
 import com.thinesh.domain.TransactionType;
 import com.thinesh.math.AccountLedger;
 import com.thinesh.math.DepositMath;
 import com.thinesh.math.ForwardFill;
+import com.thinesh.math.InterestMath;
 import com.thinesh.math.NetWorthCalculator;
 import com.thinesh.math.NetWorthCalculator.AccountBalance;
 import com.thinesh.repository.AccountRepository;
@@ -22,8 +24,12 @@ import com.thinesh.repository.TransactionRepository;
 import com.thinesh.web.ApiException;
 import com.thinesh.web.dto.Responses.CashFlowRow;
 import com.thinesh.web.dto.Responses.DepositScheduleRow;
+import com.thinesh.web.dto.Responses.IncomeEvent;
+import com.thinesh.web.dto.Responses.IncomeMonth;
+import com.thinesh.web.dto.Responses.IncomeProjection;
 import com.thinesh.web.dto.Responses.NetWorthPoint;
 import com.thinesh.web.dto.Responses.NetWorthSeries;
+import com.thinesh.web.dto.Responses.ProjectionRow;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.Clock;
@@ -38,6 +44,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 import org.springframework.stereotype.Service;
@@ -52,16 +59,19 @@ public class ReportingService {
     private final CategoryRepository categoryRepository;
     private final ExchangeRateRepository exchangeRateRepository;
     private final ExchangeRateService exchangeRateService;
+    private final RecurringService recurringService;
     private final Clock clock;
 
     public ReportingService(AccountRepository accountRepository, TransactionRepository transactionRepository,
                             CategoryRepository categoryRepository, ExchangeRateRepository exchangeRateRepository,
-                            ExchangeRateService exchangeRateService, Clock clock) {
+                            ExchangeRateService exchangeRateService, RecurringService recurringService,
+                            Clock clock) {
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
         this.categoryRepository = categoryRepository;
         this.exchangeRateRepository = exchangeRateRepository;
         this.exchangeRateService = exchangeRateService;
+        this.recurringService = recurringService;
         this.clock = clock;
     }
 
@@ -170,6 +180,154 @@ public class ReportingService {
         }
         rows.sort(Comparator.comparing(DepositScheduleRow::endDate));
         return rows;
+    }
+
+    /**
+     * Forward-looking income. Cash-in places FD net interest on its maturity date and recurring
+     * income on its scheduled dates. Accrual spreads FD and money-market interest across months.
+     */
+    public IncomeProjection income(CurrencyCode reporting, LocalDate from, LocalDate to) {
+        CurrencyCode currency = reporting != null ? reporting : CurrencyCode.SEK;
+        LocalDate today = LocalDate.now(clock);
+        LocalDate start = from != null ? from : today;
+        LocalDate end = to != null ? to : start.plusYears(1);
+        if (end.isBefore(start)) {
+            throw ApiException.badRequest("Income start must be on or before end");
+        }
+
+        List<Account> accounts = accountRepository.findAll().stream()
+                .filter(account -> account.getStatus() != AccountStatus.ARCHIVED
+                        && account.getStatus() != AccountStatus.CLOSED)
+                .toList();
+        Set<String> activeAccountIds = accounts.stream().map(Account::getId).collect(Collectors.toSet());
+
+        List<IncomeEvent> events = new ArrayList<>();
+        for (Account account : accounts) {
+            if (account.getType() != AccountType.FIXED_DEPOSIT || account.getDeposit() == null) {
+                continue;
+            }
+            DepositTerms terms = account.getDeposit();
+            if (terms.getMaturityTransactionId() != null
+                    || terms.getEndDate() == null
+                    || terms.getEndDate().isBefore(start)
+                    || terms.getEndDate().isAfter(end)) {
+                continue;
+            }
+            BigDecimal net = AccountService.scaleMoney(
+                    terms.getNetInterest() == null ? BigDecimal.ZERO : terms.getNetInterest());
+            if (net.signum() <= 0) {
+                continue;
+            }
+            events.add(new IncomeEvent(terms.getEndDate(), "FD_INTEREST", account.getId(), account.getName(),
+                    "CONTRACTED", account.getCurrency(), net,
+                    exchangeRateService.convert(net, account.getCurrency(), currency, terms.getEndDate())));
+        }
+
+        for (ProjectionRow row : recurringService.projection(start, end)) {
+            if (row.type() != TransactionType.INCOME || !activeAccountIds.contains(row.accountId())) {
+                continue;
+            }
+            BigDecimal amount = AccountService.scaleMoney(row.amount());
+            events.add(new IncomeEvent(row.date(), "RECURRING_INCOME", row.templateId(), row.name(),
+                    "SCHEDULED", row.currency(), amount,
+                    exchangeRateService.convert(amount, row.currency(), currency, row.date())));
+        }
+        events.sort(Comparator.comparing(IncomeEvent::date).thenComparing(IncomeEvent::label));
+
+        Map<YearMonth, BigDecimal[]> cashByMonth = emptyMonths(start, end);
+        Map<YearMonth, BigDecimal[]> accrualByMonth = emptyMonths(start, end);
+
+        for (IncomeEvent event : events) {
+            BigDecimal[] bucket = cashByMonth.get(YearMonth.from(event.date()));
+            if (bucket == null) {
+                continue;
+            }
+            if ("FD_INTEREST".equals(event.source())) {
+                bucket[0] = bucket[0].add(event.amount());
+            } else if ("RECURRING_INCOME".equals(event.source())) {
+                bucket[1] = bucket[1].add(event.amount());
+            }
+        }
+
+        for (Map.Entry<YearMonth, BigDecimal[]> entry : accrualByMonth.entrySet()) {
+            YearMonth month = entry.getKey();
+            LocalDate monthStart = month.atDay(1).isBefore(start) ? start : month.atDay(1);
+            LocalDate monthEnd = month.atEndOfMonth().isAfter(end) ? end : month.atEndOfMonth();
+            LocalDate before = monthStart.minusDays(1);
+            BigDecimal fixedDeposit = BigDecimal.ZERO;
+            BigDecimal moneyMarket = BigDecimal.ZERO;
+            for (Account account : accounts) {
+                if (account.getType() == AccountType.FIXED_DEPOSIT && account.getDeposit() != null) {
+                    BigDecimal nativeAmount = fixedDepositAccrual(account.getDeposit(), before, monthEnd);
+                    if (nativeAmount.signum() != 0) {
+                        fixedDeposit = fixedDeposit.add(exchangeRateService.convert(
+                                nativeAmount, account.getCurrency(), currency, monthEnd));
+                    }
+                } else if (account.getType() == AccountType.MONEY_MARKET && account.getInterest() != null) {
+                    BigDecimal nativeAmount = moneyMarketAccrual(account, before, monthEnd);
+                    if (nativeAmount.signum() != 0) {
+                        moneyMarket = moneyMarket.add(exchangeRateService.convert(
+                                nativeAmount, account.getCurrency(), currency, monthEnd));
+                    }
+                }
+            }
+            entry.getValue()[0] = fixedDeposit;
+            entry.getValue()[1] = moneyMarket;
+        }
+
+        List<IncomeMonth> cashIn = cashByMonth.entrySet().stream()
+                .map(entry -> new IncomeMonth(entry.getKey().toString(),
+                        AccountService.scaleMoney(entry.getValue()[0]),
+                        AccountService.scaleMoney(BigDecimal.ZERO),
+                        AccountService.scaleMoney(entry.getValue()[1])))
+                .toList();
+        List<IncomeMonth> accrual = accrualByMonth.entrySet().stream()
+                .map(entry -> new IncomeMonth(entry.getKey().toString(),
+                        AccountService.scaleMoney(entry.getValue()[0]),
+                        AccountService.scaleMoney(entry.getValue()[1]),
+                        AccountService.scaleMoney(BigDecimal.ZERO)))
+                .toList();
+
+        return new IncomeProjection(currency, start, end, events, cashIn, accrual);
+    }
+
+    private static Map<YearMonth, BigDecimal[]> emptyMonths(LocalDate start, LocalDate end) {
+        Map<YearMonth, BigDecimal[]> months = new LinkedHashMap<>();
+        YearMonth cursor = YearMonth.from(start);
+        YearMonth last = YearMonth.from(end);
+        while (!cursor.isAfter(last)) {
+            months.put(cursor, new BigDecimal[]{BigDecimal.ZERO, BigDecimal.ZERO});
+            cursor = cursor.plusMonths(1);
+        }
+        return months;
+    }
+
+    private static BigDecimal fixedDepositAccrual(DepositTerms terms, LocalDate before, LocalDate after) {
+        BigDecimal delta = accruedDepositInterest(terms, after).subtract(accruedDepositInterest(terms, before));
+        return delta.signum() < 0 ? BigDecimal.ZERO : delta;
+    }
+
+    private static BigDecimal accruedDepositInterest(DepositTerms terms, LocalDate date) {
+        BigDecimal net = terms.getNetInterest() == null ? BigDecimal.ZERO : terms.getNetInterest();
+        return AccountService.scaleMoney(net.multiply(DepositMath.progress(terms, date)));
+    }
+
+    private static BigDecimal moneyMarketAccrual(Account account, LocalDate before, LocalDate after) {
+        BigDecimal delta = accruedMoneyMarketInterest(account, after)
+                .subtract(accruedMoneyMarketInterest(account, before));
+        return delta.signum() < 0 ? BigDecimal.ZERO : delta;
+    }
+
+    private static BigDecimal accruedMoneyMarketInterest(Account account, LocalDate date) {
+        InterestTerms terms = account.getInterest();
+        if (terms == null || terms.getStartDate() == null || date.isBefore(terms.getStartDate())) {
+            return BigDecimal.ZERO.setScale(2, RoundingMode.HALF_UP);
+        }
+        BigDecimal principal = account.getOpeningBalance() == null
+                ? BigDecimal.ZERO : account.getOpeningBalance();
+        return InterestMath.balance(principal, terms, date)
+                .subtract(principal)
+                .setScale(2, RoundingMode.HALF_UP);
     }
 
     private BigDecimal netWorthAt(List<AccountBalance> balances, CurrencyCode reporting,

@@ -50,8 +50,9 @@ public final class DepositMath {
     }
 
     /**
-     * Value of the deposit on a date. Before start or on/after maturity it is zero,
-     * which prevents double counting once the maturity payout credits the linked account.
+     * Value of the deposit on a date. Interest is not recognized until maturity, so the deposit
+     * holds its principal for the term and drops to zero once the payout is due. This prevents
+     * counting interest twice when the maturity transaction credits the linked account.
      */
     public static BigDecimal balance(DepositTerms terms, LocalDate date) {
         if (terms == null || terms.getStartDate() == null || terms.getEndDate() == null) {
@@ -60,9 +61,7 @@ public final class DepositMath {
         if (date.isBefore(terms.getStartDate()) || !date.isBefore(terms.getEndDate())) {
             return BigDecimal.ZERO.setScale(MONEY_SCALE, RoundingMode.HALF_UP);
         }
-        return safe(terms.getPrincipal())
-                .add(safe(terms.getNetInterest()).multiply(progress(terms, date)))
-                .setScale(MONEY_SCALE, RoundingMode.HALF_UP);
+        return safe(terms.getPrincipal()).setScale(MONEY_SCALE, RoundingMode.HALF_UP);
     }
 
     private static BigDecimal safe(BigDecimal value) {

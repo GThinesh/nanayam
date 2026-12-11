@@ -4,6 +4,7 @@ export type NavIconName =
   | "overview"
   | "transactions"
   | "recurring"
+  | "income"
   | "accounts"
   | "categories"
   | "settings";
@@ -29,6 +30,12 @@ const ICON_PATHS: Record<NavIconName, ReactNode> = {
       <path d="M15 3v3.2h-3.2" />
       <path d="M16 12a6.5 6.5 0 0 1-11 2.4" />
       <path d="M5 17v-3.2h3.2" />
+    </>
+  ),
+  income: (
+    <>
+      <path d="M3 15l4-4 3 3 7-8" />
+      <path d="M12 6h5v5" />
     </>
   ),
   accounts: (

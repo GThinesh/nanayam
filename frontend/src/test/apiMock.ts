@@ -11,6 +11,8 @@ import type {
   DepositQuery,
   DepositScheduleRow,
   GenerationResult,
+  IncomeProjection,
+  IncomeQuery,
   LoginResult,
   Me,
   MessageResult,
@@ -409,6 +411,48 @@ const DEFAULT_DEPOSITS: DepositScheduleRow[] = [
   },
 ];
 
+const DEFAULT_INCOME = (
+  currency: Currency,
+  from: string,
+  to: string,
+): IncomeProjection => ({
+  currency,
+  from,
+  to,
+  events: [
+    {
+      date: "2027-01-25",
+      source: "RECURRING_INCOME",
+      sourceId: "tpl-salary",
+      label: "Salary",
+      certainty: "SCHEDULED",
+      nativeCurrency: "SEK",
+      nativeAmount: 42500,
+      amount: 42500,
+    },
+    {
+      date: "2027-02-15",
+      source: "FD_INTEREST",
+      sourceId: "commercial-fd",
+      label: "Commercial Bank Fixed Deposit",
+      certainty: "CONTRACTED",
+      nativeCurrency: "LKR",
+      nativeAmount: 68281.25,
+      amount: 2050,
+    },
+  ],
+  cashIn: [
+    { month: "2026-12", fdInterest: 0, moneyMarketInterest: 0, recurringIncome: 0 },
+    { month: "2027-01", fdInterest: 0, moneyMarketInterest: 0, recurringIncome: 42500 },
+    { month: "2027-02", fdInterest: 2050, moneyMarketInterest: 0, recurringIncome: 0 },
+  ],
+  accrual: [
+    { month: "2026-12", fdInterest: 500, moneyMarketInterest: 120, recurringIncome: 0 },
+    { month: "2027-01", fdInterest: 600, moneyMarketInterest: 130, recurringIncome: 0 },
+    { month: "2027-02", fdInterest: 700, moneyMarketInterest: 140, recurringIncome: 0 },
+  ],
+});
+
 function cashflowForCurrency(currency: Currency): CashFlowRow[] {
   const factor = currency === "USD" ? 1 / 10.35 : currency === "LKR" ? 332.9 / 10.35 : 1;
   return DEFAULT_CASHFLOW.map((row) => ({
@@ -667,6 +711,14 @@ export const api = {
     ),
     deposits: vi.fn<(params?: DepositQuery, signal?: AbortSignal) => Promise<DepositScheduleRow[]>>(
       async () => DEFAULT_DEPOSITS,
+    ),
+    income: vi.fn<(params?: IncomeQuery, signal?: AbortSignal) => Promise<IncomeProjection>>(
+      async (params = {}) =>
+        DEFAULT_INCOME(
+          params.currency ?? "SEK",
+          params.from ?? "2026-12-11",
+          params.to ?? "2027-12-11",
+        ),
     ),
   },
 

@@ -4,6 +4,7 @@ import com.thinesh.domain.CurrencyCode;
 import com.thinesh.service.ReportingService;
 import com.thinesh.web.dto.Responses.CashFlowRow;
 import com.thinesh.web.dto.Responses.DepositScheduleRow;
+import com.thinesh.web.dto.Responses.IncomeProjection;
 import com.thinesh.web.dto.Responses.NetWorthSeries;
 import java.time.LocalDate;
 import java.util.List;
@@ -43,5 +44,13 @@ public class ReportingController {
     public List<DepositScheduleRow> deposits(
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate asOf) {
         return reportingService.deposits(asOf);
+    }
+
+    @GetMapping("/income")
+    public IncomeProjection income(
+            @RequestParam(required = false) CurrencyCode currency,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+        return reportingService.income(currency, from, to);
     }
 }

@@ -285,6 +285,39 @@ export interface ProjectionRow {
   toAccountId: string | null;
 }
 
+export interface IncomeEvent {
+  date: string;
+  source: "FD_INTEREST" | "RECURRING_INCOME";
+  sourceId: string;
+  label: string;
+  certainty: "CONTRACTED" | "SCHEDULED" | "ESTIMATED";
+  nativeCurrency: Currency;
+  nativeAmount: number;
+  amount: number;
+}
+
+export interface IncomeMonth {
+  month: string;
+  fdInterest: number;
+  moneyMarketInterest: number;
+  recurringIncome: number;
+}
+
+export interface IncomeProjection {
+  currency: Currency;
+  from: string;
+  to: string;
+  events: IncomeEvent[];
+  cashIn: IncomeMonth[];
+  accrual: IncomeMonth[];
+}
+
+export interface IncomeQuery {
+  currency?: Currency;
+  from?: string;
+  to?: string;
+}
+
 export interface GenerationResult {
   generated: number;
 }
@@ -479,6 +512,10 @@ export const api = {
       }),
     deposits: (params: DepositQuery = {}, signal?: AbortSignal) =>
       request<DepositScheduleRow[]>(`/api/reports/deposits${queryString({ ...params })}`, {
+        signal,
+      }),
+    income: (params: IncomeQuery = {}, signal?: AbortSignal) =>
+      request<IncomeProjection>(`/api/reports/income${queryString({ ...params })}`, {
         signal,
       }),
   },

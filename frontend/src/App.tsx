@@ -3,6 +3,7 @@ import { AppShell } from "./components/AppShell";
 import { Accounts } from "./pages/Accounts";
 import { Categories } from "./pages/Categories";
 import { FixedDeposit } from "./pages/FixedDeposit";
+import { Income } from "./pages/Income";
 import { Recurring } from "./pages/Recurring";
 import { Login } from "./pages/Login";
 import { Organisations } from "./pages/Organisations";
@@ -28,6 +29,7 @@ function AuthenticatedApp({ me }: { me: Me }) {
                 <Route index element={<Overview />} />
                 <Route path="transactions" element={<Transactions />} />
                 <Route path="recurring" element={<Recurring />} />
+                <Route path="income" element={<Income />} />
                 <Route path="accounts" element={<Accounts />} />
                 <Route path="deposit" element={<FixedDeposit />} />
                 <Route path="categories" element={<Categories />} />

@@ -46,6 +46,12 @@ export function addDaysIso(iso: string, days: number): string {
   return toIso(date);
 }
 
+export function addMonthsIso(iso: string, months: number): string {
+  const date = parseIsoDate(iso);
+  date.setMonth(date.getMonth() + months);
+  return toIso(date);
+}
+
 export function daysBetween(startIso: string, endIso: string): number {
   const millis = parseIsoDate(endIso).getTime() - parseIsoDate(startIso).getTime();
   return Math.round(millis / 86_400_000);

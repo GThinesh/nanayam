@@ -57,6 +57,20 @@ public final class Responses {
                                 LocalDate date, BigDecimal converted) {
     }
 
+    public record IncomeEvent(LocalDate date, String source, String sourceId, String label,
+                              String certainty, CurrencyCode nativeCurrency,
+                              BigDecimal nativeAmount, BigDecimal amount) {
+    }
+
+    public record IncomeMonth(String month, BigDecimal fdInterest, BigDecimal moneyMarketInterest,
+                              BigDecimal recurringIncome) {
+    }
+
+    public record IncomeProjection(CurrencyCode currency, LocalDate from, LocalDate to,
+                                   List<IncomeEvent> events, List<IncomeMonth> cashIn,
+                                   List<IncomeMonth> accrual) {
+    }
+
     public record GenerationResult(int generated) {
     }
 

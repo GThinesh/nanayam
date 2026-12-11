@@ -50,7 +50,7 @@ class DepositMathTest {
     }
 
     @Test
-    void balanceAccruesLinearlyAndDropsToZeroAtMaturity() {
+    void balanceHoldsPrincipalUntilMaturityAndDropsToZero() {
         DepositTerms terms = terms(new BigDecimal("1000.00"),
                 LocalDate.of(2026, 1, 1), LocalDate.of(2026, 1, 11),
                 new BigDecimal("100.00"), new BigDecimal("0.10"));
@@ -58,7 +58,7 @@ class DepositMathTest {
         assertThat(terms.getNetInterest()).isEqualByComparingTo("90.00");
         assertThat(DepositMath.balance(terms, LocalDate.of(2025, 12, 31))).isEqualByComparingTo("0.00");
         assertThat(DepositMath.balance(terms, LocalDate.of(2026, 1, 1))).isEqualByComparingTo("1000.00");
-        assertThat(DepositMath.balance(terms, LocalDate.of(2026, 1, 6))).isEqualByComparingTo("1045.00");
+        assertThat(DepositMath.balance(terms, LocalDate.of(2026, 1, 6))).isEqualByComparingTo("1000.00");
         assertThat(DepositMath.balance(terms, LocalDate.of(2026, 1, 11))).isEqualByComparingTo("0.00");
     }
 

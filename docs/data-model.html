@@ -142,7 +142,7 @@
     <p class="lede">
       A single-user asset tracker across <strong>SEK</strong>, <strong>LKR</strong>, and <strong>USD</strong>.
       Amounts are stored in their native currency; every conversion is derived from a dated rate.
-      Savings balances come from transactions; fixed deposits accrue daily and settle once at maturity.
+      Savings balances come from transactions; fixed deposits hold their principal until maturity and settle once.
     </p>
     <div class="meta">
       <span>MongoDB · 8 collections + 1 embedded document</span>
@@ -327,7 +327,7 @@ erDiagram
           <tr><td class="f">notes</td><td class="t">String?</td><td class="n"></td></tr>
           <tr><td class="f">createdAt / updatedAt</td><td class="t">Instant</td><td class="n"></td></tr>
         </table>
-        <p class="foot"><b>Balance is never stored.</b> Savings and checking derive it from transactions; fixed deposits and money market accounts derive it from their accrual formula. Negative balances allowed but flagged.</p>
+        <p class="foot"><b>Balance is never stored.</b> Savings and checking derive it from transactions; fixed deposits hold their principal until the maturity payout; money market accounts derive it from their accrual formula. Negative balances allowed but flagged.</p>
       </article>
 
       <article class="entity">
@@ -486,7 +486,7 @@ balance(d) = openingBalance + Σ effect(t)   for t.date ≤ d
 
 FIXED_DEPOSIT
 progress(d) = clamp( days(startDate, d) / days(startDate, endDate), 0, 1 )
-balance(d)  = startDate ≤ d &lt; endDate  →  principal + netInterest × progress(d)
+balance(d)  = startDate ≤ d &lt; endDate  →  principal
             = otherwise                 →  0
 
 MONEY_MARKET
@@ -495,7 +495,7 @@ gross(d)    = principal × annualRate × days / 365   (HALF_UP, 2 dp)
 tax(d)      = gross × taxRate                        (HALF_UP, 2 dp)
 balance(d)  = startDate ≤ d  →  principal + gross(d) − tax(d)
             = otherwise      →  0</pre>
-        <p>The maturity transaction credits the linked account on <code class="inline">endDate</code>; the deposit is valued at zero from that date, so net worth never double-counts or drops. Money market accounts have no maturity or payout, so they accrue linearly with no end date.</p>
+        <p>The maturity transaction credits the linked account on <code class="inline">endDate</code>; the deposit is valued at zero from that date, so net worth never double-counts or drops. The net interest is recognized only at that payout, not accrued into the deposit balance. Money market accounts have no maturity or payout, so they accrue linearly with no end date.</p>
       </div>
 
       <div class="rule">
@@ -530,7 +530,7 @@ impliedAnnualRate = grossInterest / principal × 365 / days(startDate, endDate)
 maturity payout (endDate):
   TRANSFER principal      FD → linkedAccount   (no income report impact)
   INCOME   netInterest    → linkedAccount      (category: Interest)</pre>
-        <p>Tax is withheld at source: it is recorded on the deposit (gross, rate, tax, net) but never appears as a cash transaction. The chart accrues the net figure, so the maturity value matches cash exactly.</p>
+        <p>Tax is withheld at source: it is recorded on the deposit (gross, rate, tax, net) but never appears as a cash transaction. The accrual chart projects the net figure; the ledger recognizes it only when the maturity payout posts, so the maturity value matches cash exactly.</p>
       </div>
 
       <div class="rule">
