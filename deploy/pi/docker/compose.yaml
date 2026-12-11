@@ -15,11 +15,11 @@ services:
       timeout: 5s
       retries: 12
 
-  backend:
+  app:
     build:
       context: .
       dockerfile: backend.Dockerfile
-    container_name: nanayam-backend
+    container_name: nanayam-app
     restart: unless-stopped
     environment:
       MONGODB_URI: mongodb://mongo:27017/nanayam
@@ -29,21 +29,16 @@ services:
       TZ: Europe/Stockholm
       JAVA_TOOL_OPTIONS: "-Xms128m -Xmx256m -XX:MaxMetaspaceSize=128m -XX:+ExitOnOutOfMemoryError"
     mem_limit: 512m
+    ports:
+      - "8098:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/8080'"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
     depends_on:
       mongo:
         condition: service_healthy
-
-  frontend:
-    build:
-      context: .
-      dockerfile: frontend.Dockerfile
-    container_name: nanayam-frontend
-    restart: unless-stopped
-    ports:
-      - "8098:80"
-    mem_limit: 96m
-    depends_on:
-      - backend
 
 volumes:
   mongo-data:

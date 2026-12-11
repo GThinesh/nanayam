@@ -1,6 +1,6 @@
 # Raspberry Pi deployment
 
-Current deployment: Docker Compose on the Pi, artifacts built on the PC. No Java, nginx, or Maven is installed on the host; everything runs in containers. Only port 8098 is published.
+Current deployment: one Spring Boot container serves the API and the built SPA, with MongoDB beside it. nginx is gone because the SPA is embedded in the jar. Only port 8098 is published.
 
 Target: Raspberry Pi 5, 4 GB RAM, Debian 13, Docker with the Compose plugin.
 
@@ -8,42 +8,47 @@ Target: Raspberry Pi 5, 4 GB RAM, Debian 13, Docker with the Compose plugin.
 
 | Container | Image | Exposure | Notes |
 |---|---|---|---|
+| `nanayam-app` | `ghcr.io/gthinesh/nanayam` (Temurin 17 + jar with SPA) | host port 8098 | serves `/api` and the SPA; `-Xmx256m` |
 | `nanayam-mongo` | `mongo:8` | internal only | 256 MB WiredTiger cache |
-| `nanayam-backend` | `eclipse-temurin:17-jre` + prebuilt jar | internal only | `-Xmx256m`, 128 MB metaspace |
-| `nanayam-frontend` | `nginx:1.27-alpine` + prebuilt `dist` | host port 8098 | proxies `/api` to `backend:8080` |
 
-Measured on the Pi: java about 259 MB RSS, mongod about 192 MB, nginx about 16 MB.
+Measured on the Pi: java about 259 MB RSS, mongod about 192 MB.
 
 The Compose kernel on this Pi does not enforce container memory limits (`mem_limit` is discarded), so the real caps are the JVM flags and the Mongo cache setting.
 
-## Build on the PC
+## Build and deploy
 
-```powershell
-mvn -f backend/pom.xml -DskipTests package
-npm --prefix frontend run build
-```
+Everything builds in GitHub Actions on a push to `main`: install, test, and build the frontend, then Maven runs the backend tests and packages the jar with `frontend/dist` embedded. The workflow builds a `linux/arm64` image and pushes it to GitHub Container Registry:
 
-Stage these six items in one directory:
+- `ghcr.io/gthinesh/nanayam:latest`
+- `ghcr.io/gthinesh/nanayam:<commit sha>`
 
-- `backend/target/nanayam-backend-0.1.0.jar` as `app.jar`
-- `frontend/dist/` as `dist/`
-- `deploy/pi/docker/backend.Dockerfile`
-- `deploy/pi/docker/frontend.Dockerfile`
-- `deploy/pi/docker/nginx.conf`
-- `deploy/pi/docker/compose.yaml`
+The Pi does not build. A cron job pulls the image and restarts the stack only when it changed.
 
-## Deploy or update
-
-Copy the staged directory to `/home/thinesh/nanayam` on the Pi, then:
+### One-time Pi setup
 
 ```bash
-cd /home/thinesh/nanayam
-docker compose up -d --build
-docker compose ps
-curl -sS http://127.0.0.1:8098/api/health
+cp compose.registry.yaml pull-deploy.sh /home/thinesh/nanayam/
+chmod +x /home/thinesh/nanayam/pull-deploy.sh
+crontab -e
 ```
 
-Or run the redeploy script from the repo root on the PC. It builds both artifacts, copies them, restarts the stack, and checks health:
+Add:
+
+```cron
+* * * * * /home/thinesh/nanayam/pull-deploy.sh >> /home/thinesh/nanayam/deploy.log 2>&1
+```
+
+Packages on GHCR are private by default. Either set the `nanayam` package visibility to public in GitHub package settings, or log in once on the Pi:
+
+```bash
+echo "<token with read:packages>" | docker login ghcr.io -u GThinesh --password-stdin
+```
+
+To pin a release or roll back, set `NANAYAM_TAG` to a commit SHA in a `.env` file next to `compose.registry.yaml`, or edit the image tag directly.
+
+### Manual fallback
+
+`redeploy.ps1` builds on the PC, ships the jar, and restarts the stack. It builds the frontend first because Maven embeds it:
 
 ```powershell
 ./deploy/pi/redeploy.ps1

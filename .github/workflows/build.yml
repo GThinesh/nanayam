@@ -1,0 +1,77 @@
+name: build-and-publish
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "backend/**"
+      - "frontend/**"
+      - "deploy/pi/docker/**"
+      - ".github/workflows/build.yml"
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: nanayam-main
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci --prefix frontend
+
+      - name: Test frontend
+        run: npm --prefix frontend test -- --run
+
+      - name: Build frontend
+        run: npm --prefix frontend run build
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+          cache: maven
+
+      - name: Test and package backend with the SPA inside
+        run: mvn -B -f backend/pom.xml package
+
+      - name: Stage image context
+        run: |
+          mkdir -p image
+          cp backend/target/nanayam-backend-0.1.0.jar image/app.jar
+          cp deploy/pi/docker/backend.Dockerfile image/backend.Dockerfile
+
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push arm64 image
+        uses: docker/build-push-action@v6
+        with:
+          context: image
+          file: image/backend.Dockerfile
+          platforms: linux/arm64
+          push: true
+          tags: |
+            ghcr.io/gthinesh/nanayam:latest
+            ghcr.io/gthinesh/nanayam:${{ github.sha }}
+          labels: |
+            org.opencontainers.image.source=https://github.com/GThinesh/nanayam
+            org.opencontainers.image.revision=${{ github.sha }}
