@@ -104,13 +104,30 @@ With `COOKIE_SECURE=true`, plain HTTP LAN access no longer receives the session 
 
 If the tunnel should be the only way in, change the frontend port mapping to `"127.0.0.1:8098:80"` and redeploy.
 
+## Access log
+
+Every HTTP request to the app is written to `~/nanayam/logs/access.YYYY-MM-DD.log` on the Pi, mounted into the container at `/var/log/nanayam`. Each line holds remote address, `CF-Connecting-IP`, `X-Forwarded-For`, timestamp, request line, status, bytes sent, and duration in milliseconds.
+
+```bash
+tail -f ~/nanayam/logs/access.$(date +%F).log
+```
+
+From the repo root on the PC, the `logs.ps1` helper does the same over SSH:
+
+```powershell
+./deploy/pi/logs.ps1 -Follow          # stream requests
+./deploy/pi/logs.ps1 -Date 2026-12-10 # a past day
+./deploy/pi/logs.ps1 -List            # which files exist
+```
+
+Behind the Cloudflare tunnel the remote address is `127.0.0.1`; the real client is the `CF-Connecting-IP` or `X-Forwarded-For` field. Files rotate daily and are deleted after 30 days (`ACCESS_LOG_MAX_DAYS`). Set `ACCESS_LOG_ENABLED: "false"` in the app environment to turn logging off, and `ACCESS_LOG_DIR` to write somewhere else.
+
 ## Logs and troubleshooting
 
 ```bash
-docker compose logs -f backend
-docker compose logs -f frontend
-docker compose logs -f mongo
-docker compose restart backend
+docker compose -f compose.registry.yaml logs -f app
+docker compose -f compose.registry.yaml logs -f mongo
+docker compose -f compose.registry.yaml restart app
 free -h
 df -h /
 ```

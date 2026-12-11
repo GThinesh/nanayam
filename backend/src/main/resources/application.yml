@@ -16,6 +16,16 @@ server:
   port: ${PORT:8080}
   error:
     include-message: always
+  tomcat:
+    accesslog:
+      enabled: ${ACCESS_LOG_ENABLED:true}
+      directory: ${ACCESS_LOG_DIR:${java.io.tmpdir}/nanayam-access}
+      prefix: access
+      suffix: .log
+      file-date-format: .yyyy-MM-dd
+      max-days: ${ACCESS_LOG_MAX_DAYS:30}
+      buffered: false
+      pattern: '%a %{CF-Connecting-IP}i %{X-Forwarded-For}i %t "%r" %s %b %{ms}T'
 
 app:
   auth:

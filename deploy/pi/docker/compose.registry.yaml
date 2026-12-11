@@ -27,10 +27,13 @@ services:
       COOKIE_SECURE: "false"
       APP_TIMEZONE: Europe/Stockholm
       TZ: Europe/Stockholm
+      ACCESS_LOG_DIR: /var/log/nanayam
       JAVA_TOOL_OPTIONS: "-Xms128m -Xmx256m -XX:MaxMetaspaceSize=128m -XX:+ExitOnOutOfMemoryError"
     mem_limit: 512m
     ports:
       - "8098:8080"
+    volumes:
+      - ./logs:/var/log/nanayam
     healthcheck:
       test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/8080'"]
       interval: 15s

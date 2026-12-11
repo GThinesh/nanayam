@@ -19,9 +19,12 @@ services:
       PORT: "8080"
       COOKIE_SECURE: "false"
       APP_TIMEZONE: Europe/Stockholm
+      ACCESS_LOG_DIR: /var/log/nanayam
       JAVA_TOOL_OPTIONS: "-Xms128m -Xmx256m -XX:MaxMetaspaceSize=128m -XX:+ExitOnOutOfMemoryError"
     ports:
       - "8098:8080"
+    volumes:
+      - ./logs:/var/log/nanayam
     depends_on:
       mongo:
         condition: service_healthy
