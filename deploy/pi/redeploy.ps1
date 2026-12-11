@@ -81,7 +81,7 @@ Assert-LastExit "compose up"
 Assert-LastExit "compose ps"
 
 Step "Health check"
-& ssh $PiHost "curl -fsS http://127.0.0.1/api/health"
+& ssh $PiHost "curl -fsS http://127.0.0.1:8098/api/health"
 Assert-LastExit "health check"
 
 Write-Host ""

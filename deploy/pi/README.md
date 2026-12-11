@@ -1,6 +1,6 @@
 # Raspberry Pi deployment
 
-Current deployment: Docker Compose on the Pi, artifacts built on the PC. No Java, nginx, or Maven is installed on the host; everything runs in containers. Only port 80 is published.
+Current deployment: Docker Compose on the Pi, artifacts built on the PC. No Java, nginx, or Maven is installed on the host; everything runs in containers. Only port 8098 is published.
 
 Target: Raspberry Pi 5, 4 GB RAM, Debian 13, Docker with the Compose plugin.
 
@@ -10,7 +10,7 @@ Target: Raspberry Pi 5, 4 GB RAM, Debian 13, Docker with the Compose plugin.
 |---|---|---|---|
 | `nanayam-mongo` | `mongo:8` | internal only | 256 MB WiredTiger cache |
 | `nanayam-backend` | `eclipse-temurin:17-jre` + prebuilt jar | internal only | `-Xmx256m`, 128 MB metaspace |
-| `nanayam-frontend` | `nginx:1.27-alpine` + prebuilt `dist` | host port 80 | proxies `/api` to `backend:8080` |
+| `nanayam-frontend` | `nginx:1.27-alpine` + prebuilt `dist` | host port 8098 | proxies `/api` to `backend:8080` |
 
 Measured on the Pi: java about 259 MB RSS, mongod about 192 MB, nginx about 16 MB.
 
@@ -40,7 +40,7 @@ Copy the staged directory to `/home/thinesh/nanayam` on the Pi, then:
 cd /home/thinesh/nanayam
 docker compose up -d --build
 docker compose ps
-curl -sS http://127.0.0.1/api/health
+curl -sS http://127.0.0.1:8098/api/health
 ```
 
 Or run the redeploy script from the repo root on the PC. It builds both artifacts, copies them, restarts the stack, and checks health:
@@ -50,7 +50,7 @@ Or run the redeploy script from the repo root on the PC. It builds both artifact
 ./deploy/pi/redeploy.ps1 -RunTests
 ```
 
-Open `http://<pi-ip>/` on the LAN. The app password is the one stored in the `app_settings` document; change it in Settings after the first login.
+Open `http://<pi-ip>:8098/` on the LAN. The app password is the one stored in the `app_settings` document; change it in Settings after the first login.
 
 ## Data
 
@@ -87,9 +87,9 @@ In Cloudflare Zero Trust, go to Networks, Tunnels, open the existing tunnel, and
 
 - Subdomain and domain: for example `nanayam.example.com`
 - Service type: `HTTP`
-- URL: `localhost:80`
+- URL: `localhost:8098`
 
-`cloudflared` runs on the Pi host, so `localhost:80` reaches the published nginx port. Cloudflare creates the DNS record and terminates TLS.
+`cloudflared` runs on the Pi host, so `localhost:8098` reaches the published nginx port. Cloudflare creates the DNS record and terminates TLS.
 
 Once the hostname answers over HTTPS, set `COOKIE_SECURE: "true"` in `compose.yaml` and recreate the backend:
 
@@ -100,7 +100,7 @@ docker compose up -d backend
 
 With `COOKIE_SECURE=true`, plain HTTP LAN access no longer receives the session cookie. Use the Cloudflare hostname, or keep the value false if LAN HTTP access matters more.
 
-If the tunnel should be the only way in, change the frontend port mapping to `"127.0.0.1:80:80"` and redeploy.
+If the tunnel should be the only way in, change the frontend port mapping to `"127.0.0.1:8098:80"` and redeploy.
 
 ## Logs and troubleshooting
 
