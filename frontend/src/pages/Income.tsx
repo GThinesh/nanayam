@@ -2,6 +2,7 @@ import { useMemo, useState } from "react";
 import { api, type IncomeProjection } from "../api/client";
 import { CurrencySwitch } from "../components/CurrencySwitch";
 import { IncomeChart, type IncomeSeries } from "../components/IncomeChart";
+import { IncomeTable } from "../components/IncomeTable";
 import { PageHeader } from "../components/PageHeader";
 import { Segmented, type SegmentedOption } from "../components/Segmented";
 import { addMonthsIso, formatShortDate, todayIso } from "../lib/dates";
@@ -13,6 +14,7 @@ import { useCurrency } from "../state/CurrencyProvider";
 type IncomeRange = "6M" | "1Y" | "2Y" | "All";
 type IncomeTab = "cash-in" | "accrual";
 type ChartMode = "monthly" | "cumulative";
+type IncomeView = "chart" | "table";
 
 const RANGE_OPTIONS: readonly { value: IncomeRange; label: string }[] = [
   { value: "6M", label: "6M" },
@@ -40,6 +42,11 @@ const MODE_OPTIONS: readonly SegmentedOption<ChartMode>[] = [
   { value: "cumulative", label: "Cumulative" },
 ];
 
+const VIEW_OPTIONS: readonly SegmentedOption<IncomeView>[] = [
+  { value: "chart", label: "Chart" },
+  { value: "table", label: "Table" },
+];
+
 function monthLabel(month: string, withYear: boolean): string {
   const [year, monthNumber] = month.split("-").map(Number);
   return new Date(year, monthNumber - 1, 1).toLocaleDateString(
@@ -53,6 +60,7 @@ export function Income() {
   const [range, setRange] = useState<IncomeRange>("1Y");
   const [tab, setTab] = useState<IncomeTab>("cash-in");
   const [mode, setMode] = useState<ChartMode>("monthly");
+  const [view, setView] = useState<IncomeView>("chart");
   const [sources, setSources] = useState({
     interest: true,
     recurring: true,
@@ -81,14 +89,14 @@ export function Income() {
       if (sources.interest) {
         rows.push({
           label: "FD interest",
-          className: "income-fd",
+          tone: 1,
           values: months.map((month) => month.fdInterest),
         });
       }
       if (sources.recurring) {
         rows.push({
           label: "Recurring income",
-          className: "income-recurring",
+          tone: 2,
           values: months.map((month) => month.recurringIncome),
         });
       }
@@ -96,14 +104,14 @@ export function Income() {
       if (sources.interest) {
         rows.push({
           label: "FD interest",
-          className: "income-fd",
+          tone: 1,
           values: months.map((month) => month.fdInterest),
         });
       }
       if (sources.moneyMarket) {
         rows.push({
           label: "Money market",
-          className: "income-mm",
+          tone: 3,
           values: months.map((month) => month.moneyMarketInterest),
         });
       }
@@ -212,13 +220,22 @@ export function Income() {
                 </label>
               )}
             </div>
-            <Segmented
-              className="seg income-mode"
-              options={MODE_OPTIONS}
-              value={mode}
-              onChange={setMode}
-              ariaLabel="Chart style"
-            />
+            <div className="income-view-controls">
+              <Segmented
+                className="seg income-mode"
+                options={MODE_OPTIONS}
+                value={mode}
+                onChange={setMode}
+                ariaLabel="Chart style"
+              />
+              <Segmented
+                className="seg income-mode"
+                options={VIEW_OPTIONS}
+                value={view}
+                onChange={setView}
+                ariaLabel="Income display"
+              />
+            </div>
           </div>
 
           {projection.error ? (
@@ -242,18 +259,27 @@ export function Income() {
           ) : null}
           {data && total > 0 ? (
             <>
-              <div className="income-chart-wrap">
-                <IncomeChart
+              {view === "chart" ? (
+                <div className="income-chart-wrap">
+                  <IncomeChart
+                    months={labels}
+                    series={series}
+                    cumulative={mode === "cumulative"}
+                    currency={currency}
+                  />
+                </div>
+              ) : (
+                <IncomeTable
                   months={labels}
                   series={series}
                   cumulative={mode === "cumulative"}
                   currency={currency}
                 />
-              </div>
+              )}
               <div className="income-legend">
                 {series.map((item) => (
                   <span key={item.label}>
-                    <i className={`income-swatch ${item.className.replace("income-", "")}`} />
+                    <i className={`income-swatch tone-${item.tone}`} />
                     {item.label}
                   </span>
                 ))}
