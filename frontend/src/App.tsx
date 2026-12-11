@@ -9,6 +9,7 @@ import { Recurring } from "./pages/Recurring";
 import { Login } from "./pages/Login";
 import { Organisations } from "./pages/Organisations";
 import { Overview } from "./pages/Overview";
+import { Pivot } from "./pages/Pivot";
 import { Settings } from "./pages/Settings";
 import { Transactions } from "./pages/Transactions";
 import { AccountsProvider } from "./state/AccountsProvider";
@@ -32,6 +33,7 @@ function AuthenticatedApp({ me }: { me: Me }) {
                 <Route path="recurring" element={<Recurring />} />
                 <Route path="income" element={<Income />} />
                 <Route path="analytics" element={<Analytics />} />
+                <Route path="pivot" element={<Pivot />} />
                 <Route path="accounts" element={<Accounts />} />
                 <Route path="deposit" element={<FixedDeposit />} />
                 <Route path="categories" element={<Categories />} />
