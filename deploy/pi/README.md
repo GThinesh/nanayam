@@ -22,26 +22,23 @@ Everything builds in GitHub Actions on a push to `main`: install, test, and buil
 - `ghcr.io/gthinesh/nanayam:latest`
 - `ghcr.io/gthinesh/nanayam:<commit sha>`
 
-The Pi does not build. A cron job pulls the image and restarts the stack only when it changed.
+The Pi does not build. An update happens only when you run the update script.
 
-### One-time Pi setup
+### Update on demand
 
-```bash
-cp compose.registry.yaml pull-deploy.sh /home/thinesh/nanayam/
-chmod +x /home/thinesh/nanayam/pull-deploy.sh
-crontab -e
+From the repo root on the PC:
+
+```powershell
+./deploy/pi/update.ps1              # latest
+./deploy/pi/update.ps1 -Tag 3f2a9c1 # pin a SHA or roll back
 ```
 
-Add:
+It SSHes to the Pi, pulls the image tag into `compose.registry.yaml`, recreates the app container, and checks health on 8098. When the tag is unchanged, Compose leaves the container alone.
 
-```cron
-* * * * * /home/thinesh/nanayam/pull-deploy.sh >> /home/thinesh/nanayam/deploy.log 2>&1
-```
-
-Packages on GHCR are private by default. Either set the `nanayam` package visibility to public in GitHub package settings, or log in once on the Pi:
+The `nanayam` package is public, so the Pi needs no registry login. If you make it private, log in once on the Pi with a token that has `read:packages`:
 
 ```bash
-echo "<token with read:packages>" | docker login ghcr.io -u GThinesh --password-stdin
+echo "<token>" | docker login ghcr.io -u GThinesh --password-stdin
 ```
 
 To pin a release or roll back, set `NANAYAM_TAG` to a commit SHA in a `.env` file next to `compose.registry.yaml`, or edit the image tag directly.
