@@ -130,7 +130,7 @@ export function SpendingTab({ rows, categories, currency, loading, error }: Spen
         backgroundColor: tokens.paper2,
         borderColor: tokens.ruleStrong,
         borderWidth: 1,
-        textStyle: { color: tokens.ink, fontFamily: "IBM Plex Mono", fontSize: 12 },
+        textStyle: { color: tokens.ink, fontFamily: tokens.font, fontSize: 12 },
         formatter: (raw: unknown) => {
           const rows = (Array.isArray(raw) ? raw : [raw]) as TooltipRow[];
           const title = rows[0]?.axisValue ?? "";
@@ -147,12 +147,12 @@ export function SpendingTab({ rows, categories, currency, loading, error }: Spen
         name: "Month",
         nameLocation: "middle",
         nameGap: 32,
-        nameTextStyle: { color: tokens.ink3, fontFamily: "IBM Plex Mono", fontSize: 10 },
+        nameTextStyle: { color: tokens.ink3, fontFamily: tokens.font, fontSize: 10 },
         axisLine: { lineStyle: { color: tokens.ruleStrong } },
         axisTick: { show: false },
         axisLabel: {
           color: tokens.ink2,
-          fontFamily: "IBM Plex Mono",
+          fontFamily: tokens.font,
           fontSize: 10,
           interval: labels.length > 12 ? 1 : 0,
         },
@@ -162,10 +162,10 @@ export function SpendingTab({ rows, categories, currency, loading, error }: Spen
         name: currency,
         nameLocation: "end",
         nameGap: 10,
-        nameTextStyle: { color: tokens.ink3, fontFamily: "IBM Plex Mono", fontSize: 10 },
+        nameTextStyle: { color: tokens.ink3, fontFamily: tokens.font, fontSize: 10 },
         axisLabel: {
           color: tokens.ink2,
-          fontFamily: "IBM Plex Mono",
+          fontFamily: tokens.font,
           fontSize: 10,
           formatter: (value: number) => formatCompact(value),
         },
@@ -199,13 +199,13 @@ export function SpendingTab({ rows, categories, currency, loading, error }: Spen
         backgroundColor: tokens.paper2,
         borderColor: tokens.ruleStrong,
         borderWidth: 1,
-        textStyle: { color: tokens.ink, fontFamily: "IBM Plex Mono", fontSize: 12 },
+        textStyle: { color: tokens.ink, fontFamily: tokens.font, fontSize: 12 },
       },
       xAxis: {
         type: "value",
         axisLabel: {
           color: tokens.ink2,
-          fontFamily: "IBM Plex Mono",
+          fontFamily: tokens.font,
           fontSize: 10,
           formatter: (value: number) => formatCompact(value),
         },
@@ -233,7 +233,7 @@ export function SpendingTab({ rows, categories, currency, loading, error }: Spen
             position: "right",
             formatter: (params: { value?: number }) => formatCompact(Number(params.value ?? 0)),
             color: tokens.ink3,
-            fontFamily: "IBM Plex Mono",
+            fontFamily: tokens.font,
             fontSize: 10,
           },
         },
@@ -256,7 +256,7 @@ export function SpendingTab({ rows, categories, currency, loading, error }: Spen
             backgroundColor: tokens.paper2,
             borderColor: tokens.ruleStrong,
             borderWidth: 1,
-            textStyle: { color: tokens.ink, fontFamily: "IBM Plex Mono", fontSize: 11 },
+            textStyle: { color: tokens.ink, fontFamily: tokens.font, fontSize: 11 },
           },
           series: [
             {

@@ -51,7 +51,7 @@ function incomeOption(
       borderColor: tokens.ruleStrong,
       borderWidth: 1,
       padding: 10,
-      textStyle: { color: tokens.ink, fontFamily: "IBM Plex Mono", fontSize: 12 },
+      textStyle: { color: tokens.ink, fontFamily: tokens.font, fontSize: 12 },
       formatter: (raw: unknown) => {
         const rows = (Array.isArray(raw) ? raw : [raw]) as TooltipRow[];
         const title = rows[0]?.axisValue ?? "";
@@ -69,12 +69,12 @@ function incomeOption(
       name: "Month",
       nameLocation: "middle",
       nameGap: 34,
-      nameTextStyle: { color: tokens.ink3, fontFamily: "IBM Plex Mono", fontSize: 10 },
+      nameTextStyle: { color: tokens.ink3, fontFamily: tokens.font, fontSize: 10 },
       axisLine: { lineStyle: { color: tokens.ruleStrong } },
       axisTick: { show: false },
       axisLabel: {
         color: tokens.ink2,
-        fontFamily: "IBM Plex Mono",
+        fontFamily: tokens.font,
         fontSize: 10,
         interval: months.length > 12 ? 1 : 0,
       },
@@ -84,11 +84,11 @@ function incomeOption(
       name: currency,
       nameLocation: "end",
       nameGap: 12,
-      nameTextStyle: { color: tokens.ink3, fontFamily: "IBM Plex Mono", fontSize: 10 },
+      nameTextStyle: { color: tokens.ink3, fontFamily: tokens.font, fontSize: 10 },
       splitLine: { lineStyle: { color: tokens.rule, type: "solid", width: 1 } },
       axisLabel: {
         color: tokens.ink2,
-        fontFamily: "IBM Plex Mono",
+        fontFamily: tokens.font,
         fontSize: 10,
         formatter: (value: number) => formatCompact(value),
       },

@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import { App } from "./App";
 import { applyTheme, resolveInitialTheme } from "./lib/theme";
 import "./styles/app.css";
+import "./styles/clarity.css";
 
 applyTheme(resolveInitialTheme());
 

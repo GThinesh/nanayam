@@ -27,6 +27,7 @@
   --tamil: "Noto Serif Tamil", "Nirmala UI", "Latha", serif;
   --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
   --mono: "IBM Plex Mono", "Cascadia Code", Consolas, monospace;
+  --chart-font: "IBM Plex Mono", "Cascadia Code", Consolas, monospace;
 }
 
 :root[data-theme="ink"] {
@@ -1060,6 +1061,7 @@ h1 {
 .tx-amount .sub { display: block; margin-top: 2px; font-size: 10.5px; color: var(--ink-3); }
 
 .tx-delete {
+  display: block;
   margin-top: 4px;
   padding: 0;
   border: 0;

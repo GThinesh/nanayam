@@ -7,6 +7,7 @@ export interface ChartTokens {
   rule: string;
   ruleStrong: string;
   red: string;
+  font: string;
   series: [string, string, string, string, string];
 }
 
@@ -24,6 +25,7 @@ export function readChartTokens(): ChartTokens {
     rule: token("--rule"),
     ruleStrong: token("--rule-strong"),
     red: token("--red"),
+    font: token("--chart-font") || token("--mono"),
     series: [
       token("--series-1"),
       token("--series-2"),

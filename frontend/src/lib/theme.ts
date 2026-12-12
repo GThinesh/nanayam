@@ -1,8 +1,16 @@
-export const THEME_IDS = ["banknote", "ink", "sage", "graphite"] as const;
+export const THEME_IDS = [
+  "clarity",
+  "clarity-dark",
+  "clarity-classic",
+  "banknote",
+  "ink",
+  "sage",
+  "graphite",
+] as const;
 
 export type ThemeId = (typeof THEME_IDS)[number];
 
-export const DEFAULT_THEME: ThemeId = "ink";
+export const DEFAULT_THEME: ThemeId = "clarity-dark";
 export const THEME_STORAGE_KEY = "nanayam-theme";
 
 export interface ThemeOption {
@@ -13,6 +21,9 @@ export interface ThemeOption {
 }
 
 export const THEMES: readonly ThemeOption[] = [
+  { id: "clarity", label: "Clarity", paper: "#f9fbfc", blue: "#0079ad" },
+  { id: "clarity-dark", label: "Clarity Dark", paper: "#17252a", blue: "#4db8e6" },
+  { id: "clarity-classic", label: "Clarity Navy", paper: "#1b2b32", blue: "#4db8e6" },
   { id: "banknote", label: "Banknote", paper: "#f2ede1", blue: "#1d5a6b" },
   { id: "ink", label: "Ink", paper: "#0f1614", blue: "#6fb6c4" },
   { id: "sage", label: "Sage", paper: "#e9ede3", blue: "#3f6152" },

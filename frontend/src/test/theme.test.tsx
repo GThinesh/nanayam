@@ -22,12 +22,12 @@ describe("theme selection", () => {
     window.history.replaceState({}, "", "/");
   });
 
-  it("uses Ink when no choice is stored", async () => {
+  it("uses Clarity Dark when no choice is stored", async () => {
     await renderApp();
 
-    expect(document.documentElement).toHaveAttribute("data-theme", "ink");
+    expect(document.documentElement).toHaveAttribute("data-theme", "clarity-dark");
     expect(
-      screen.getByRole("button", { name: "Use the Ink palette" }),
+      screen.getByRole("button", { name: "Use the Clarity Dark palette" }),
     ).toHaveAttribute("aria-pressed", "true");
   });
 
@@ -53,11 +53,14 @@ describe("theme selection", () => {
     expect(document.documentElement).toHaveAttribute("data-theme", "graphite");
   });
 
-  it("offers all four palettes and remembers each choice", async () => {
+  it("offers every palette and remembers each choice", async () => {
     const user = userEvent.setup();
     await renderApp();
 
     const palettes = [
+      { label: "Clarity", id: "clarity" },
+      { label: "Clarity Dark", id: "clarity-dark" },
+      { label: "Clarity Navy", id: "clarity-classic" },
       { label: "Banknote", id: "banknote" },
       { label: "Ink", id: "ink" },
       { label: "Sage", id: "sage" },

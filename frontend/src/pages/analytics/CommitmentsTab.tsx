@@ -70,7 +70,7 @@ export function CommitmentsTab({
         backgroundColor: tokens.paper2,
         borderColor: tokens.ruleStrong,
         borderWidth: 1,
-        textStyle: { color: tokens.ink, fontFamily: "IBM Plex Mono", fontSize: 12 },
+        textStyle: { color: tokens.ink, fontFamily: tokens.font, fontSize: 12 },
         formatter: (raw: unknown) => {
           const dataIndex = (raw as { dataIndex: number }).dataIndex;
           const deposit = active[dataIndex];
@@ -82,7 +82,7 @@ export function CommitmentsTab({
         type: "time",
         min: minTime,
         max: maxTime,
-        axisLabel: { color: tokens.ink2, fontFamily: "IBM Plex Mono", fontSize: 10 },
+        axisLabel: { color: tokens.ink2, fontFamily: tokens.font, fontSize: 10 },
         axisLine: { lineStyle: { color: tokens.ruleStrong } },
         splitLine: { show: false },
       },
@@ -172,7 +172,7 @@ export function CommitmentsTab({
         backgroundColor: tokens.paper2,
         borderColor: tokens.ruleStrong,
         borderWidth: 1,
-        textStyle: { color: tokens.ink, fontFamily: "IBM Plex Mono", fontSize: 12 },
+        textStyle: { color: tokens.ink, fontFamily: tokens.font, fontSize: 12 },
       },
       xAxis: {
         type: "category",
@@ -180,20 +180,20 @@ export function CommitmentsTab({
         name: "Maturity quarter",
         nameLocation: "middle",
         nameGap: 32,
-        nameTextStyle: { color: tokens.ink3, fontFamily: "IBM Plex Mono", fontSize: 10 },
+        nameTextStyle: { color: tokens.ink3, fontFamily: tokens.font, fontSize: 10 },
         axisLine: { lineStyle: { color: tokens.ruleStrong } },
         axisTick: { show: false },
-        axisLabel: { color: tokens.ink2, fontFamily: "IBM Plex Mono", fontSize: 10 },
+        axisLabel: { color: tokens.ink2, fontFamily: tokens.font, fontSize: 10 },
       },
       yAxis: {
         type: "value",
         name: currency,
         nameLocation: "end",
         nameGap: 10,
-        nameTextStyle: { color: tokens.ink3, fontFamily: "IBM Plex Mono", fontSize: 10 },
+        nameTextStyle: { color: tokens.ink3, fontFamily: tokens.font, fontSize: 10 },
         axisLabel: {
           color: tokens.ink2,
-          fontFamily: "IBM Plex Mono",
+          fontFamily: tokens.font,
           fontSize: 10,
           formatter: (value: number) => formatCompact(value),
         },
@@ -241,7 +241,7 @@ export function CommitmentsTab({
         backgroundColor: tokens.paper2,
         borderColor: tokens.ruleStrong,
         borderWidth: 1,
-        textStyle: { color: tokens.ink, fontFamily: "IBM Plex Mono", fontSize: 12 },
+        textStyle: { color: tokens.ink, fontFamily: tokens.font, fontSize: 12 },
         formatter: (raw: unknown) => {
           const data = (raw as { data: [number, number, number, string] }).data;
           return `<b>${data[3]}</b><br/>${data[0]} months · ${data[1].toFixed(1)}%<br/>${formatMoney(data[2])} ${currency}`;
@@ -252,8 +252,8 @@ export function CommitmentsTab({
         name: "Term (months)",
         nameLocation: "middle",
         nameGap: 30,
-        nameTextStyle: { color: tokens.ink3, fontFamily: "IBM Plex Mono", fontSize: 10 },
-        axisLabel: { color: tokens.ink2, fontFamily: "IBM Plex Mono", fontSize: 10 },
+        nameTextStyle: { color: tokens.ink3, fontFamily: tokens.font, fontSize: 10 },
+        axisLabel: { color: tokens.ink2, fontFamily: tokens.font, fontSize: 10 },
         splitLine: { lineStyle: { color: tokens.rule, type: "solid" } },
       },
       yAxis: {
@@ -261,10 +261,10 @@ export function CommitmentsTab({
         name: "Annual rate %",
         nameLocation: "end",
         nameGap: 10,
-        nameTextStyle: { color: tokens.ink3, fontFamily: "IBM Plex Mono", fontSize: 10 },
+        nameTextStyle: { color: tokens.ink3, fontFamily: tokens.font, fontSize: 10 },
         axisLabel: {
           color: tokens.ink2,
-          fontFamily: "IBM Plex Mono",
+          fontFamily: tokens.font,
           fontSize: 10,
           formatter: (value: number) => `${Math.round(value)}%`,
         },
