@@ -44,6 +44,27 @@ On first run the SPA asks you to choose the vault password. The same setup can b
 
 After that, sign in through the SPA at http://localhost:5173.
 
+## Dev stack with seeded data (Podman or Docker Compose)
+
+`compose.dev.yml` builds the whole stack from source (Vite SPA + Spring Boot jar) and runs the
+backend with the `dev` profile, which seeds a full demo vault into MongoDB on first start.
+
+   podman compose -f compose.dev.yml up -d --build
+
+Open http://localhost:8098 and sign in with password `nanayam-dev` (override with
+`DEV_SEED_PASSWORD`). The seed is skipped once accounts exist; to reseed from scratch:
+
+   podman compose -f compose.dev.yml down
+   podman volume rm nanayam-dev_nanayam-dev-mongo
+   podman compose -f compose.dev.yml up -d --build
+
+The seeded vault has six organisations, nine accounts (checking, savings, money market, two
+fixed deposits including one already matured, closed account), two-level categories, two years
+of daily USD-based rates, six months of transactions (income, expenses, foreign purchases,
+same- and cross-currency transfers, adjustments), and active/paused recurring templates whose
+due occurrences are materialised. The same profile works on the host:
+`mvn -f backend/pom.xml spring-boot:run -Dspring-boot.run.profiles=dev`.
+
 ## Docker Compose
 
    docker compose up --build

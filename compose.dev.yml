@@ -1,0 +1,45 @@
+name: nanayam-dev
+
+services:
+  mongo:
+    image: docker.io/library/mongo:8
+    container_name: nanayam-dev-mongo
+    command: ["--wiredTigerCacheSizeGB", "0.25"]
+    ports:
+      - "127.0.0.1:27017:27017"
+    volumes:
+      - nanayam-dev-mongo:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--quiet", "--eval", "db.adminCommand('ping').ok"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile.dev
+    image: localhost/nanayam-dev:latest
+    container_name: nanayam-dev-app
+    environment:
+      SPRING_PROFILES_ACTIVE: dev
+      MONGODB_URI: mongodb://mongo:27017/nanayam
+      PORT: "8080"
+      COOKIE_SECURE: "false"
+      APP_TIMEZONE: Europe/Stockholm
+      ACCESS_LOG_DIR: /var/log/nanayam
+      DEV_SEED_PASSWORD: ${DEV_SEED_PASSWORD:-nanayam-dev}
+      JAVA_TOOL_OPTIONS: "-Xms128m -Xmx256m -XX:MaxMetaspaceSize=128m -XX:+ExitOnOutOfMemoryError"
+    ports:
+      - "8098:8080"
+    depends_on:
+      mongo:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "bash -c '</dev/tcp/127.0.0.1/8080'"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+
+volumes:
+  nanayam-dev-mongo:

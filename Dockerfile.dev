@@ -1,0 +1,20 @@
+FROM node:24-bookworm-slim AS frontend
+WORKDIR /src/frontend
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
+FROM maven:3.9-eclipse-temurin-17 AS backend
+WORKDIR /src
+COPY backend/pom.xml backend/pom.xml
+RUN mvn -q -f backend/pom.xml dependency:go-offline
+COPY backend/src backend/src
+COPY --from=frontend /src/frontend/dist frontend/dist
+RUN mvn -q -f backend/pom.xml -DskipTests package
+
+FROM eclipse-temurin:17-jre
+WORKDIR /app
+COPY --from=backend /src/backend/target/nanayam-backend-0.1.0.jar app.jar
+EXPOSE 8080
+ENTRYPOINT ["java", "-jar", "/app/app.jar"]

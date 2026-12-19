@@ -1,0 +1,10 @@
+.git
+.idea
+.prototype
+docs
+deploy
+logs
+backend/target
+frontend/node_modules
+frontend/dist
+*.log
