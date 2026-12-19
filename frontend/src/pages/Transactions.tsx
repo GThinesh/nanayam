@@ -72,11 +72,12 @@ export function Transactions() {
   const { currency } = useCurrency();
   const { convert } = useRates();
   const { accounts, reload: reloadAccounts, accountById } = useAccounts();
-  const { showToast } = useUi();
+  const { showToast, openSlip } = useUi();
   const [dateFormat] = useState(readDateFormat);
   const [search, setSearch] = useState("");
   const [accountFilter, setAccountFilter] = useState("all");
   const [typeFilter, setTypeFilter] = useState<TransactionTypeFilter>("all");
+  const [editing, setEditing] = useState<Transaction | null>(null);
   const [actionError, setActionError] = useState<string | null>(null);
 
   const debounced = useDebouncedValue(search, 250);
@@ -201,12 +202,24 @@ export function Transactions() {
     setActionError(null);
     try {
       await api.transactions.remove(transaction.id);
+      if (editing?.id === transaction.id) setEditing(null);
       showToast("Entry deleted");
       transactions.reload();
       reloadAccounts();
     } catch (caught) {
       setActionError(messageFor(caught));
     }
+  }
+
+  function startEditing(transaction: Transaction) {
+    setActionError(null);
+    setEditing(transaction);
+    openSlip();
+  }
+
+  function handleSaved() {
+    transactions.reload();
+    reloadAccounts();
   }
 
   return (
@@ -311,13 +324,22 @@ export function Transactions() {
                           </span>
                         ) : null}
                         {transaction.source === "MANUAL" ? (
-                          <button
-                            className="tx-delete"
-                            type="button"
-                            onClick={() => handleDelete(transaction)}
-                          >
-                            Delete
-                          </button>
+                          <div className="tx-actions">
+                            <button
+                              className="tx-edit"
+                              type="button"
+                              onClick={() => startEditing(transaction)}
+                            >
+                              Edit
+                            </button>
+                            <button
+                              className="tx-delete"
+                              type="button"
+                              onClick={() => handleDelete(transaction)}
+                            >
+                              Delete
+                            </button>
+                          </div>
                         ) : null}
                       </div>
                     </div>
@@ -349,10 +371,9 @@ export function Transactions() {
               note="Back-date it if it belongs in the past."
               accounts={accounts}
               categories={categories.data ?? []}
-              onCreated={() => {
-                transactions.reload();
-                reloadAccounts();
-              }}
+              editing={editing}
+              onCancelEdit={() => setEditing(null)}
+              onCreated={handleSaved}
             />
           </div>
         </div>

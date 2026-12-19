@@ -1,9 +1,17 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { api, type AccountRecord, type TransactionInput } from "../api/client";
 import { todayIso } from "../lib/dates";
 import { messageFor } from "../lib/errors";
+import { readAccountPickerLimit } from "../lib/preferences";
+import {
+  mergeRecentAccountIds,
+  readRecentAccountIds,
+  rememberAccountUse,
+} from "../lib/recentAccounts";
+import { useResource } from "../lib/useResource";
 import { useUi } from "../state/UiProvider";
-import type { Category, TransactionType } from "../types";
+import type { Category, Transaction, TransactionType } from "../types";
+import { AccountCombobox } from "./AccountCombobox";
 import { Segmented, type SegmentedOption } from "./Segmented";
 
 type EntryType = "Expense" | "Income" | "Transfer" | "Adjustment";
@@ -20,6 +28,13 @@ const TYPE_TO_API: Record<EntryType, TransactionType> = {
   Income: "INCOME",
   Transfer: "TRANSFER",
   Adjustment: "ADJUSTMENT",
+};
+
+const API_TO_TYPE: Record<TransactionType, EntryType> = {
+  EXPENSE: "Expense",
+  INCOME: "Income",
+  TRANSFER: "Transfer",
+  ADJUSTMENT: "Adjustment",
 };
 
 function transactableAccounts(accounts: AccountRecord[]): AccountRecord[] {
@@ -44,6 +59,8 @@ interface EntrySlipProps {
   onCreated: () => void;
   defaultAmount?: string;
   notePlaceholder?: string;
+  editing?: Transaction | null;
+  onCancelEdit?: () => void;
 }
 
 export function EntrySlip({
@@ -53,10 +70,14 @@ export function EntrySlip({
   onCreated,
   defaultAmount = "",
   notePlaceholder = "Optional",
+  editing = null,
+  onCancelEdit,
 }: EntrySlipProps) {
   const { slipOpen, showToast } = useUi();
   const ids = useId();
   const formRef = useRef<HTMLFormElement>(null);
+  const wasEditing = useRef(false);
+  const skipNextToAmountReset = useRef(false);
   const [entryType, setEntryType] = useState<EntryType>("Expense");
   const [date, setDate] = useState(todayIso);
   const [amount, setAmount] = useState(defaultAmount);
@@ -68,6 +89,25 @@ export function EntrySlip({
   const [tags, setTags] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [accountLimit] = useState(readAccountPickerLimit);
+  const [recentVersion, setRecentVersion] = useState(0);
+  const recentLedger = useResource<Transaction[]>(
+    (signal) => api.transactions.list({ limit: 50 }, signal),
+    [],
+  );
+  const recentAccountIds = useMemo(
+    () =>
+      mergeRecentAccountIds(
+        readRecentAccountIds(),
+        (recentLedger.data ?? []).flatMap((transaction) => [
+          transaction.accountId,
+          ...(transaction.toAccountId ? [transaction.toAccountId] : []),
+        ]),
+      ),
+    // recentVersion re-reads the localStorage order after a save.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [recentLedger.data, recentVersion],
+  );
 
   const availableAccounts = transactableAccounts(accounts);
   const selectedAccount = availableAccounts.find((account) => account.id === accountId);
@@ -110,8 +150,42 @@ export function EntrySlip({
   }, [entryType, counterAccounts, toAccountId]);
 
   useEffect(() => {
+    if (skipNextToAmountReset.current) {
+      skipNextToAmountReset.current = false;
+      return;
+    }
     setToAmount("");
   }, [accountId, toAccountId]);
+
+  useEffect(() => {
+    if (editing) {
+      wasEditing.current = true;
+      skipNextToAmountReset.current = true;
+      setEntryType(API_TO_TYPE[editing.type]);
+      setDate(editing.date);
+      setAmount(String(editing.amount));
+      setAccountId(editing.accountId);
+      setCategoryId(editing.categoryId ?? "");
+      setToAccountId(editing.toAccountId ?? "");
+      setToAmount(editing.toAmount !== undefined ? String(editing.toAmount) : "");
+      setDescription(editing.description ?? "");
+      setTags((editing.tags ?? []).join(", "));
+      setError(null);
+      return;
+    }
+    if (!wasEditing.current) return;
+    wasEditing.current = false;
+    setEntryType("Expense");
+    setDate(todayIso());
+    setAmount(defaultAmount);
+    setAccountId("");
+    setCategoryId("");
+    setToAccountId("");
+    setToAmount("");
+    setDescription("");
+    setTags("");
+    setError(null);
+  }, [editing, defaultAmount]);
 
   useEffect(() => {
     if (!slipOpen) return;
@@ -171,16 +245,40 @@ export function EntrySlip({
       .map((tag) => tag.trim())
       .filter((tag) => tag !== "");
     if (tagList.length > 0) input.tags = tagList;
+    if (editing && editing.originalAmount !== undefined && editing.originalCurrency) {
+      input.originalAmount = editing.originalAmount;
+      input.originalCurrency = editing.originalCurrency;
+      if (editing.originalRate !== undefined) input.originalRate = editing.originalRate;
+    }
 
     setSaving(true);
     try {
-      await api.transactions.create(input);
-      setAmount("");
-      setDescription("");
-      setTags("");
-      setToAmount("");
-      showToast("Entry recorded");
-      onCreated();
+      if (editing) {
+        await api.transactions.update(editing.id, input);
+        rememberAccountUse([
+          accountId,
+          ...(entryType === "Transfer" && toAccountId !== "" ? [toAccountId] : []),
+        ]);
+        setRecentVersion((version) => version + 1);
+        recentLedger.reload();
+        showToast("Entry updated");
+        onCreated();
+        onCancelEdit?.();
+      } else {
+        await api.transactions.create(input);
+        rememberAccountUse([
+          accountId,
+          ...(entryType === "Transfer" && toAccountId !== "" ? [toAccountId] : []),
+        ]);
+        setRecentVersion((version) => version + 1);
+        recentLedger.reload();
+        setAmount("");
+        setDescription("");
+        setTags("");
+        setToAmount("");
+        showToast("Entry recorded");
+        onCreated();
+      }
     } catch (caught) {
       setError(messageFor(caught));
     } finally {
@@ -189,10 +287,14 @@ export function EntrySlip({
   }
 
   return (
-    <aside className={slipOpen ? "slip open" : "slip"} id="quick-add" aria-label="New entry">
+    <aside
+      className={slipOpen ? "slip open" : "slip"}
+      id="quick-add"
+      aria-label={editing ? "Edit entry" : "New entry"}
+    >
       <div className="slip-head">
-        <h2 className="slip-title">New entry</h2>
-        <p className="slip-note">{note}</p>
+        <h2 className="slip-title">{editing ? "Edit entry" : "New entry"}</h2>
+        <p className="slip-note">{editing ? "Saving updates this entry in the ledger." : note}</p>
       </div>
       <form ref={formRef} className="slip-body" onSubmit={handleSubmit}>
         <Segmented
@@ -235,19 +337,18 @@ export function EntrySlip({
 
         <div className="field">
           <label htmlFor={`${ids}-account`}>Account</label>
-          <select
-            id={`${ids}-account`}
-            value={accountId}
-            onChange={(event) => setAccountId(event.target.value)}
-            required
-          >
-            {availableAccounts.length === 0 ? <option value="">No accounts available</option> : null}
-            {availableAccounts.map((account) => (
-              <option key={account.id} value={account.id}>
-                {account.name} · {account.currency}
-              </option>
-            ))}
-          </select>
+          {availableAccounts.length === 0 ? (
+            <p className="field-hint">No accounts available</p>
+          ) : (
+            <AccountCombobox
+              id={`${ids}-account`}
+              accounts={availableAccounts}
+              value={accountId}
+              recentIds={recentAccountIds}
+              limit={accountLimit}
+              onChange={setAccountId}
+            />
+          )}
         </div>
 
         {categoryKind !== null ? (
@@ -336,9 +437,29 @@ export function EntrySlip({
           </p>
         ) : null}
 
-        <button className="btn primary" type="submit" disabled={saving || availableAccounts.length === 0}>
-          {saving ? "Recording…" : "Record entry"}
+        <button
+          className="btn primary"
+          type="submit"
+          disabled={saving || availableAccounts.length === 0}
+        >
+          {saving
+            ? editing
+              ? "Saving…"
+              : "Recording…"
+            : editing
+              ? "Save changes"
+              : "Record entry"}
         </button>
+        {editing ? (
+          <button
+            className="btn ghost"
+            type="button"
+            disabled={saving}
+            onClick={() => onCancelEdit?.()}
+          >
+            Cancel
+          </button>
+        ) : null}
       </form>
     </aside>
   );

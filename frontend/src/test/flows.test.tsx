@@ -3,6 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { api } from "../api/client";
+import type { AccountRecord } from "../api/client";
 import { App } from "../App";
 import type { Category } from "../types";
 
@@ -15,6 +16,108 @@ function renderRoute(path: string) {
     </MemoryRouter>,
   );
 }
+
+describe("account combobox", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("lists the last four used accounts and expands to all from the last option", async () => {
+    const accounts: AccountRecord[] = Array.from({ length: 6 }, (_, index) => ({
+      id: `acc-${index + 1}`,
+      name: `Account ${index + 1}`,
+      type: "SAVINGS",
+      currency: "SEK",
+      openingBalance: 0,
+      openingDate: "2026-01-01",
+      status: "ACTIVE",
+    }));
+    vi.mocked(api.accounts.list).mockResolvedValueOnce(accounts);
+    localStorage.setItem(
+      "nanayam-recent-account-ids",
+      JSON.stringify(["acc-5", "acc-4", "acc-3", "acc-2", "acc-1"]),
+    );
+
+    const user = userEvent.setup();
+    renderRoute("/transactions");
+    await screen.findByRole("heading", { level: 1, name: "Transactions" });
+    const slip = await screen.findByRole("complementary", { name: "New entry" });
+    const combo = within(slip).getByRole("combobox", { name: "Account" });
+
+    await user.click(combo);
+    const listbox = within(slip).getByRole("listbox");
+    const initial = within(listbox).getAllByRole("option");
+    expect(initial).toHaveLength(5);
+    expect(initial[0]).toHaveTextContent("Account 5");
+    expect(initial[3]).toHaveTextContent("Account 2");
+    expect(initial[4]).toHaveTextContent("Search all accounts…");
+
+    await user.click(initial[4]);
+    const expanded = within(within(slip).getByRole("listbox")).getAllByRole("option");
+    expect(expanded).toHaveLength(6);
+    expect(expanded[5]).toHaveTextContent("Account 6");
+    expect(within(slip).queryByText("Search all accounts…")).not.toBeInTheDocument();
+
+    await user.type(combo, "Account 6");
+    const filtered = within(within(slip).getByRole("listbox")).getAllByRole("option");
+    expect(filtered).toHaveLength(1);
+    await user.click(filtered[0]);
+    expect(combo).toHaveValue("Account 6 · SEK");
+  });
+
+  it("uses the recent accounts setting from Settings", async () => {
+    const user = userEvent.setup();
+    renderRoute("/settings");
+    await screen.findByRole("heading", { level: 1, name: "Settings" });
+
+    const select = screen.getByLabelText("Recent accounts");
+    expect(select).toHaveValue("4");
+    await user.selectOptions(select, "6");
+    expect(localStorage.getItem("nanayam-account-picker-limit")).toBe("6");
+  });
+});
+
+describe("transaction editing", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+  });
+
+  it("edits a manual transaction from the row actions next to Delete", async () => {
+    const user = userEvent.setup();
+    renderRoute("/transactions");
+    await screen.findByRole("heading", { level: 1, name: "Transactions" });
+
+    const description = await screen.findByText("ICA Nära", { selector: ".tx-desc" });
+    const row = description.closest(".tx-row") as HTMLElement;
+    expect(within(row).getByRole("button", { name: "Delete" })).toBeInTheDocument();
+    await user.click(within(row).getByRole("button", { name: "Edit" }));
+
+    const slip = await screen.findByRole("complementary", { name: "Edit entry" });
+    await waitFor(() => {
+      expect(within(slip).getByLabelText("Amount")).toHaveValue(482.35);
+    });
+    expect(within(slip).getByLabelText("Account")).toHaveValue("Swedbank Everyday · SEK");
+
+    await user.clear(within(slip).getByLabelText("Amount"));
+    await user.type(within(slip).getByLabelText("Amount"), "500");
+    await user.clear(within(slip).getByLabelText("Description"));
+    await user.type(within(slip).getByLabelText("Description"), "ICA Supermarket");
+    await user.click(within(slip).getByRole("button", { name: "Save changes" }));
+
+    await waitFor(() => {
+      expect(api.transactions.update).toHaveBeenCalledWith("tx-003", {
+        date: "2026-12-03",
+        type: "EXPENSE",
+        accountId: "swedbank",
+        amount: 500,
+        categoryId: "groceries",
+        description: "ICA Supermarket",
+        tags: ["weekly"],
+      });
+    });
+    expect(await screen.findByRole("complementary", { name: "New entry" })).toBeInTheDocument();
+  });
+});
 
 describe("transaction entry", () => {
   beforeEach(() => {
@@ -30,7 +133,7 @@ describe("transaction entry", () => {
     const slip = screen.getByRole("complementary", { name: "New entry" });
     await within(slip).findByRole("option", { name: "Groceries" });
     await waitFor(() => {
-      expect(within(slip).getByLabelText("Account")).toHaveValue("swedbank");
+      expect(within(slip).getByLabelText("Account")).toHaveValue("Swedbank Everyday · SEK");
     });
 
     await user.type(within(slip).getByLabelText("Amount"), "482.35");

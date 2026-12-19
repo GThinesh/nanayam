@@ -5,10 +5,14 @@ import { PageHeader } from "../components/PageHeader";
 import { ThemePicker } from "../components/ThemePicker";
 import { messageFor } from "../lib/errors";
 import {
+  ACCOUNT_PICKER_LIMITS,
+  readAccountPickerLimit,
   readDateFormat,
   readDefaultRange,
+  writeAccountPickerLimit,
   writeDateFormat,
   writeDefaultRange,
+  type AccountPickerLimit,
   type DateFormat,
 } from "../lib/preferences";
 import { RANGES } from "../lib/series";
@@ -106,6 +110,8 @@ export function Settings() {
   const appliedDefaults = useRef(false);
   const [dateFormat, setDateFormat] = useState<DateFormat>(readDateFormat);
   const [defaultRange, setDefaultRange] = useState<ChartRange>(readDefaultRange);
+  const [accountPickerLimit, setAccountPickerLimit] =
+    useState<AccountPickerLimit>(readAccountPickerLimit);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -141,6 +147,11 @@ export function Settings() {
   function handleDefaultRange(next: ChartRange) {
     setDefaultRange(next);
     writeDefaultRange(next);
+  }
+
+  function handleAccountPickerLimit(next: AccountPickerLimit) {
+    setAccountPickerLimit(next);
+    writeAccountPickerLimit(next);
   }
 
   async function handleChangePassword(event: FormEvent<HTMLFormElement>) {
@@ -330,6 +341,25 @@ export function Settings() {
                 {RANGES.map((option) => (
                   <option key={option} value={option}>
                     {RANGE_LABELS[option]}
+                  </option>
+                ))}
+              </select>
+            </SettingRow>
+            <SettingRow
+              label="Recent accounts"
+              hint="Account pickers list this many recently used accounts, then Search all accounts"
+            >
+              <select
+                className="inline-select"
+                aria-label="Recent accounts"
+                value={accountPickerLimit}
+                onChange={(event) =>
+                  handleAccountPickerLimit(Number(event.target.value) as AccountPickerLimit)
+                }
+              >
+                {ACCOUNT_PICKER_LIMITS.map((option) => (
+                  <option key={option} value={option}>
+                    {option}
                   </option>
                 ))}
               </select>
