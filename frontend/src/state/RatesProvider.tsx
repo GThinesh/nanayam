@@ -9,7 +9,8 @@ import { api } from "../api/client";
 import { parseIsoDate } from "../lib/dates";
 import { RATES_PER_USD } from "../lib/money";
 import { useResource } from "../lib/useResource";
-import type { Currency, ExchangeRate } from "../types";
+import { DEFAULT_CURRENCIES, type Currency, type ExchangeRate } from "../types";
+import { useCurrency } from "./CurrencyProvider";
 
 interface RatesContextValue {
   latestDate: Date | null;
@@ -21,12 +22,6 @@ interface RatesContextValue {
   reload: () => void;
 }
 
-const FALLBACK_RATES: Record<Currency, number> = {
-  USD: 1,
-  SEK: RATES_PER_USD.SEK,
-  LKR: RATES_PER_USD.LKR,
-};
-
 const RatesContext = createContext<RatesContextValue | null>(null);
 
 async function fetchRates(signal: AbortSignal): Promise<ExchangeRate[]> {
@@ -34,19 +29,25 @@ async function fetchRates(signal: AbortSignal): Promise<ExchangeRate[]> {
 }
 
 export function RatesProvider({ children }: { children: ReactNode }) {
+  const { currencies } = useCurrency();
+  const currencyKey = currencies.join(",");
   const fetchOnce = useCallback(fetchRates, []);
-  const { data, error, loading, reload } = useResource(fetchOnce, [fetchOnce]);
+  const { data, error, loading, reload } = useResource(fetchOnce, [fetchOnce, currencyKey]);
 
   const latest = data && data.length > 0 ? data[data.length - 1] : undefined;
 
-  const rates = useMemo<Record<Currency, number>>(
-    () => ({
-      USD: 1,
-      SEK: latest?.sek ?? FALLBACK_RATES.SEK,
-      LKR: latest?.lkr ?? FALLBACK_RATES.LKR,
-    }),
-    [latest],
-  );
+  const rates = useMemo<Record<Currency, number>>(() => {
+    const merged: Record<Currency, number> = { USD: 1 };
+    for (const code of DEFAULT_CURRENCIES) {
+      if (code !== "USD") merged[code] = RATES_PER_USD[code];
+    }
+    if (latest?.rates) {
+      for (const [code, value] of Object.entries(latest.rates)) {
+        if (typeof value === "number") merged[code] = value;
+      }
+    }
+    return merged;
+  }, [latest]);
 
   const latestDate = useMemo(
     () => (latest ? parseIsoDate(latest.date) : null),
@@ -71,7 +72,10 @@ export function RatesProvider({ children }: { children: ReactNode }) {
   const convert = useCallback(
     (amount: number, from: Currency, to: Currency) => {
       if (from === to) return amount;
-      return (amount / rates[from]) * rates[to];
+      const fromRate = rates[from];
+      const toRate = rates[to];
+      if (!fromRate || !toRate) return amount;
+      return (amount / fromRate) * toRate;
     },
     [rates],
   );

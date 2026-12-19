@@ -3,72 +3,59 @@ package com.thinesh.web;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mock;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
-import com.thinesh.domain.AppSettings;
 import com.thinesh.domain.CurrencyCode;
-import com.thinesh.repository.AppSettingsRepository;
+import com.thinesh.service.CurrencyService;
+import com.thinesh.web.dto.Requests.CurrencyRequest;
 import com.thinesh.web.dto.Requests.SettingsRequest;
 import com.thinesh.web.dto.Responses.Settings;
-import java.util.Optional;
+import java.util.List;
 import org.junit.jupiter.api.Test;
-import org.mockito.ArgumentCaptor;
 
 class SettingsControllerTest {
 
-    private final AppSettingsRepository repository = mock(AppSettingsRepository.class);
-    private final SettingsController controller = new SettingsController(repository);
+    private final CurrencyService currencyService = mock(CurrencyService.class);
+    private final SettingsController controller = new SettingsController(currencyService);
 
     @Test
-    void getReturnsSekWhenSettingsAreMissing() {
-        when(repository.findById(AppSettings.SINGLETON_ID)).thenReturn(Optional.empty());
+    void getReturnsTheCurrencyView() {
+        Settings view = new Settings(CurrencyCode.SEK, CurrencyCode.USD,
+                List.of(CurrencyCode.SEK, CurrencyCode.LKR, CurrencyCode.USD));
+        when(currencyService.view()).thenReturn(view);
 
-        Settings settings = controller.get();
-
-        assertThat(settings.defaultDisplayCurrency()).isEqualTo(CurrencyCode.SEK);
-        verify(repository, never()).save(any());
+        assertThat(controller.get()).isEqualTo(view);
     }
 
     @Test
-    void getReturnsTheStoredCurrency() {
-        AppSettings stored = new AppSettings(AppSettings.SINGLETON_ID, "hash", CurrencyCode.LKR, true);
-        when(repository.findById(AppSettings.SINGLETON_ID)).thenReturn(Optional.of(stored));
+    void updateDelegatesToTheCurrencyService() {
+        Settings updated = new Settings(CurrencyCode.USD, CurrencyCode.USD,
+                List.of(CurrencyCode.SEK, CurrencyCode.LKR, CurrencyCode.USD));
+        SettingsRequest request = new SettingsRequest(CurrencyCode.USD, null);
+        when(currencyService.update(any())).thenReturn(updated);
 
-        Settings settings = controller.get();
-
-        assertThat(settings.defaultDisplayCurrency()).isEqualTo(CurrencyCode.LKR);
+        assertThat(controller.update(request)).isEqualTo(updated);
+        verify(currencyService).update(request);
     }
 
     @Test
-    void updateCreatesSettingsWhenMissingAndChangesOnlyTheCurrency() {
-        when(repository.findById(AppSettings.SINGLETON_ID)).thenReturn(Optional.empty());
-        when(repository.save(any(AppSettings.class))).thenAnswer(invocation -> invocation.getArgument(0));
+    void addCurrencyDelegatesToTheCurrencyService() {
+        Settings updated = new Settings(CurrencyCode.SEK, CurrencyCode.SEK,
+                List.of(CurrencyCode.SEK, CurrencyCode.LKR, CurrencyCode.USD, "EUR"));
+        when(currencyService.addCurrency("EUR")).thenReturn(updated);
 
-        Settings settings = controller.update(new SettingsRequest(CurrencyCode.USD));
-
-        assertThat(settings.defaultDisplayCurrency()).isEqualTo(CurrencyCode.USD);
-        ArgumentCaptor<AppSettings> saved = ArgumentCaptor.forClass(AppSettings.class);
-        verify(repository).save(saved.capture());
-        assertThat(saved.getValue().getId()).isEqualTo(AppSettings.SINGLETON_ID);
-        assertThat(saved.getValue().getDefaultDisplayCurrency()).isEqualTo(CurrencyCode.USD);
-        assertThat(saved.getValue().getPasswordHash()).isNull();
-        assertThat(saved.getValue().isCategoriesSeeded()).isFalse();
+        assertThat(controller.addCurrency(new CurrencyRequest("EUR"))).isEqualTo(updated);
+        verify(currencyService).addCurrency("EUR");
     }
 
     @Test
-    void updateKeepsThePasswordHashAndSeedFlag() {
-        AppSettings stored = new AppSettings(AppSettings.SINGLETON_ID, "hash", CurrencyCode.SEK, true);
-        when(repository.findById(AppSettings.SINGLETON_ID)).thenReturn(Optional.of(stored));
-        when(repository.save(any(AppSettings.class))).thenAnswer(invocation -> invocation.getArgument(0));
+    void removeCurrencyDelegatesToTheCurrencyService() {
+        Settings updated = new Settings(CurrencyCode.SEK, CurrencyCode.SEK,
+                List.of(CurrencyCode.SEK, CurrencyCode.USD));
+        when(currencyService.removeCurrency("LKR")).thenReturn(updated);
 
-        controller.update(new SettingsRequest(CurrencyCode.LKR));
-
-        ArgumentCaptor<AppSettings> saved = ArgumentCaptor.forClass(AppSettings.class);
-        verify(repository).save(saved.capture());
-        assertThat(saved.getValue().getPasswordHash()).isEqualTo("hash");
-        assertThat(saved.getValue().isCategoriesSeeded()).isTrue();
-        assertThat(saved.getValue().getDefaultDisplayCurrency()).isEqualTo(CurrencyCode.LKR);
+        assertThat(controller.removeCurrency("LKR")).isEqualTo(updated);
+        verify(currencyService).removeCurrency("LKR");
     }
 }

@@ -14,7 +14,8 @@ import {
   formatNumber,
 } from "../lib/money";
 import { useAccounts } from "../state/AccountsProvider";
-import { CURRENCIES, type AccountStatus, type AccountType, type Currency } from "../types";
+import { useCurrency } from "../state/CurrencyProvider";
+import type { AccountStatus, AccountType, Currency } from "../types";
 
 const ACCOUNT_TYPES: readonly AccountType[] = [
   "SAVINGS",
@@ -48,13 +49,13 @@ function todayIso(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
-function emptyForm(): AccountFormState {
+function emptyForm(defaultCurrency: Currency = "SEK"): AccountFormState {
   return {
     name: "",
     organisationId: "",
     organisationName: "",
     type: "SAVINGS",
-    currency: "SEK",
+    currency: defaultCurrency,
     status: "ACTIVE",
     openingBalance: "0",
     openingDate: todayIso(),
@@ -186,6 +187,7 @@ function statusChipClass(status: AccountStatus): string {
 
 export function Accounts() {
   const ids = useId();
+  const { currencies, defaultCurrency } = useCurrency();
   const {
     accounts,
     balances,
@@ -196,7 +198,7 @@ export function Accounts() {
   const [actionError, setActionError] = useState<string | null>(null);
   const [archivingId, setArchivingId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
-  const [form, setForm] = useState<AccountFormState>(emptyForm);
+  const [form, setForm] = useState<AccountFormState>(() => emptyForm(defaultCurrency));
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const formSectionRef = useRef<HTMLElement>(null);
@@ -235,7 +237,7 @@ export function Accounts() {
 
   function focusNewAccount() {
     setEditingId(null);
-    setForm(emptyForm());
+    setForm(emptyForm(defaultCurrency));
     setFormError(null);
     formSectionRef.current?.scrollIntoView?.({ behavior: "smooth", block: "start" });
     nameInputRef.current?.focus({ preventScroll: true });
@@ -251,7 +253,7 @@ export function Accounts() {
 
   function cancelEdit() {
     setEditingId(null);
-    setForm(emptyForm());
+    setForm(emptyForm(defaultCurrency));
     setFormError(null);
   }
 
@@ -271,7 +273,7 @@ export function Accounts() {
         await api.accounts.create(input);
       }
       setEditingId(null);
-      setForm(emptyForm());
+      setForm(emptyForm(defaultCurrency));
       reload();
     } catch (error) {
       setFormError(messageFor(error));
@@ -460,7 +462,7 @@ export function Accounts() {
                   value={form.currency}
                   onChange={(event) => updateField("currency", event.target.value as Currency)}
                 >
-                  {CURRENCIES.map((currency) => (
+                  {currencies.map((currency) => (
                     <option key={currency} value={currency}>
                       {currency}
                     </option>

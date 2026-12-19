@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useMemo, useState, type FormEvent, type ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { api, type AuditEventRecord } from "../api/client";
 import { PageHeader } from "../components/PageHeader";
@@ -17,11 +17,12 @@ import {
 } from "../lib/preferences";
 import { RANGES } from "../lib/series";
 import { useResource } from "../lib/useResource";
+import { useAccounts } from "../state/AccountsProvider";
 import { useAuth } from "../state/AuthProvider";
 import { useCurrency } from "../state/CurrencyProvider";
 import { useRates } from "../state/RatesProvider";
 import { useUi } from "../state/UiProvider";
-import { CURRENCIES, type ChartRange, type Currency } from "../types";
+import type { ChartRange, Currency } from "../types";
 
 const RANGE_LABELS: Record<ChartRange, string> = {
   "1M": "1 month",
@@ -97,17 +98,26 @@ function SettingRow({
 
 export function Settings() {
   const { logout } = useAuth();
-  const { currency, setCurrency } = useCurrency();
+  const {
+    currencies,
+    defaultCurrency,
+    loading: settingsLoading,
+    error: settingsError,
+    setCurrency,
+    setDefaultCurrency,
+    addCurrency,
+    removeCurrency,
+  } = useCurrency();
+  const { accounts } = useAccounts();
   const { updatedLabel, reload: reloadRates } = useRates();
   const { showToast } = useUi();
-  const settings = useResource(api.settings.get, []);
   const activity = useResource<AuditEventRecord[]>(
     (signal) => api.auditEvents.list(20, signal),
     [],
   );
-  const [defaultCurrency, setDefaultCurrency] = useState<Currency | null>(null);
-  const [settingsError, setSettingsError] = useState<string | null>(null);
-  const appliedDefaults = useRef(false);
+  const [newCurrency, setNewCurrency] = useState("");
+  const [currencyBusy, setCurrencyBusy] = useState(false);
+  const [currencyError, setCurrencyError] = useState<string | null>(null);
   const [dateFormat, setDateFormat] = useState<DateFormat>(readDateFormat);
   const [defaultRange, setDefaultRange] = useState<ChartRange>(readDefaultRange);
   const [accountPickerLimit, setAccountPickerLimit] =
@@ -120,22 +130,54 @@ export function Settings() {
   const [ratesBusy, setRatesBusy] = useState(false);
   const [rateError, setRateError] = useState<string | null>(null);
 
-  useEffect(() => {
-    if (!settings.data || appliedDefaults.current) return;
-    appliedDefaults.current = true;
-    setDefaultCurrency(settings.data.defaultDisplayCurrency);
-    setCurrency(settings.data.defaultDisplayCurrency);
-  }, [settings.data, setCurrency]);
+  const linkedCounts = useMemo(() => {
+    const counts = new Map<Currency, number>();
+    for (const account of accounts) {
+      counts.set(account.currency, (counts.get(account.currency) ?? 0) + 1);
+    }
+    return counts;
+  }, [accounts]);
 
   async function handleDefaultCurrency(next: Currency) {
-    setSettingsError(null);
-    setDefaultCurrency(next);
-    setCurrency(next);
     try {
-      await api.settings.update({ defaultDisplayCurrency: next });
+      await setDefaultCurrency(next);
+      await setCurrency(next);
       showToast("Default currency saved");
+    } catch {
+      /* the provider exposes the error message */
+    }
+  }
+
+  async function handleAddCurrency(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const code = newCurrency.trim().toUpperCase();
+    if (!/^[A-Z]{3}$/.test(code)) {
+      setCurrencyError("Currency code must be three letters.");
+      return;
+    }
+    setCurrencyBusy(true);
+    setCurrencyError(null);
+    try {
+      await addCurrency(code);
+      setNewCurrency("");
+      showToast(`Added ${code} and loaded its rates`);
     } catch (caught) {
-      setSettingsError(messageFor(caught));
+      setCurrencyError(messageFor(caught));
+    } finally {
+      setCurrencyBusy(false);
+    }
+  }
+
+  async function handleRemoveCurrency(code: Currency) {
+    setCurrencyBusy(true);
+    setCurrencyError(null);
+    try {
+      await removeCurrency(code);
+      showToast(`Removed ${code}`);
+    } catch (caught) {
+      setCurrencyError(messageFor(caught));
+    } finally {
+      setCurrencyBusy(false);
     }
   }
 
@@ -285,35 +327,23 @@ export function Settings() {
             title="Display"
             description="Controls the default view. Each screen can still switch currency in its header."
           >
-            <SettingRow label="Default currency" hint="SEK is the home currency for totals">
+            <SettingRow
+              label="Default currency"
+              hint="Primary currency for totals and the starting view"
+            >
               <select
                 className="inline-select"
                 aria-label="Default currency"
-                value={defaultCurrency ?? currency}
+                value={defaultCurrency}
                 onChange={(event) => void handleDefaultCurrency(event.target.value as Currency)}
               >
-                {CURRENCIES.map((option) => (
+                {currencies.map((option) => (
                   <option key={option} value={option}>
                     {option}
                   </option>
                 ))}
               </select>
             </SettingRow>
-            {settings.loading ? (
-              <p className="panel-sub" role="status">
-                Loading settings…
-              </p>
-            ) : null}
-            {settings.error ? (
-              <p className="form-error" role="alert">
-                {messageFor(settings.error)}
-              </p>
-            ) : null}
-            {settingsError ? (
-              <p className="form-error" role="alert">
-                {settingsError}
-              </p>
-            ) : null}
             <SettingRow
               label="Palette"
               hint="Applies to every screen and is remembered in this browser"
@@ -367,6 +397,73 @@ export function Settings() {
           </SettingBlock>
 
           <SettingBlock
+            title="Currencies"
+            description="Supported currencies are stored with the vault. Adding one loads its exchange-rate history and includes it in the daily schedule. A currency linked to an account cannot be removed."
+          >
+            {settingsLoading ? (
+              <p className="panel-sub" role="status">
+                Loading settings…
+              </p>
+            ) : null}
+            <div className="currency-rows">
+              {currencies.map((code) => {
+                const linked = linkedCounts.get(code) ?? 0;
+                const isDefault = code === defaultCurrency;
+                const blocked = isDefault || linked > 0;
+                return (
+                  <div className="setting-row currency-row" key={code}>
+                    <div>
+                      <div className="label">
+                        <span className="chip">{code}</span>
+                      </div>
+                      <div className="hint">
+                        {isDefault
+                          ? "Default currency"
+                          : linked > 0
+                            ? `Linked to ${linked} ${linked === 1 ? "account" : "accounts"} · cannot be removed`
+                            : "Not linked to any account"}
+                      </div>
+                    </div>
+                    <button
+                      className="btn small ghost"
+                      type="button"
+                      aria-label={`Remove ${code}`}
+                      disabled={currencyBusy || blocked}
+                      onClick={() => void handleRemoveCurrency(code)}
+                    >
+                      Remove
+                    </button>
+                  </div>
+                );
+              })}
+            </div>
+            <form className="currency-add" onSubmit={handleAddCurrency}>
+              <div className="field">
+                <label htmlFor="settings-add-currency">Add currency</label>
+                <input
+                  id="settings-add-currency"
+                  placeholder="ISO code, e.g. EUR"
+                  maxLength={3}
+                  value={newCurrency}
+                  onChange={(event) => setNewCurrency(event.target.value.toUpperCase())}
+                />
+              </div>
+              <button
+                className="btn small primary"
+                type="submit"
+                disabled={currencyBusy || newCurrency.trim().length !== 3}
+              >
+                {currencyBusy ? "Loading rates…" : "Add currency"}
+              </button>
+            </form>
+            {settingsError || currencyError ? (
+              <p className="form-error" role="alert">
+                {currencyError ?? settingsError}
+              </p>
+            ) : null}
+          </SettingBlock>
+
+          <SettingBlock
             title="Organisations"
             description="Banks and institutions accounts can reference, with an optional country."
           >
@@ -379,7 +476,7 @@ export function Settings() {
 
           <SettingBlock
             title="Exchange rates"
-            description="One source, one pair per currency, stored once per day."
+            description="One source, one rate per supported currency, stored once per day."
           >
             <SettingRow label="Source" hint="Frankfurter v2 · no API key · MIT licence">
               <span className="chip green">Connected</span>
@@ -396,9 +493,12 @@ export function Settings() {
             </SettingRow>
             <SettingRow
               label="Stored pairs"
-              hint="USD to SEK and USD to LKR. Cross rates are derived."
+              hint={`USD to ${currencies.filter((code) => code !== "USD").join(", ") || "—"}. Cross rates are derived.`}
             >
-              <span className="chip">2 pairs</span>
+              <span className="chip">
+                {currencies.filter((code) => code !== "USD").length}{" "}
+                {currencies.filter((code) => code !== "USD").length === 1 ? "pair" : "pairs"}
+              </span>
             </SettingRow>
             <SettingRow label="Missing dates" hint="Holidays reuse the latest earlier rate">
               <span className="chip">Forward fill</span>

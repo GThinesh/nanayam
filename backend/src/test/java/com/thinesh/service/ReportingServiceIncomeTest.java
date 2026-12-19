@@ -42,8 +42,8 @@ class ReportingServiceIncomeTest {
 
     @BeforeEach
     void setUp() {
-        when(exchangeRateService.convert(any(BigDecimal.class), any(CurrencyCode.class),
-                any(CurrencyCode.class), any(LocalDate.class)))
+        when(exchangeRateService.convert(any(BigDecimal.class), any(String.class),
+                any(String.class), any(LocalDate.class)))
                 .thenAnswer(invocation -> ((BigDecimal) invocation.getArgument(0))
                         .setScale(2, RoundingMode.HALF_UP));
         when(recurringService.projection(any(LocalDate.class), any(LocalDate.class))).thenReturn(List.of());
@@ -52,7 +52,7 @@ class ReportingServiceIncomeTest {
                 recurringService, CLOCK);
     }
 
-    private static Account account(String id, String name, AccountType type, CurrencyCode currency,
+    private static Account account(String id, String name, AccountType type, String currency,
                                    BigDecimal openingBalance, DepositTerms deposit, InterestTerms interest) {
         return new Account(id, name, null, type, currency, openingBalance, YEAR_START,
                 AccountStatus.ACTIVE, deposit, interest, null,

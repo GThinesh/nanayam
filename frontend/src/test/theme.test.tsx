@@ -6,13 +6,16 @@ import { App } from "../App";
 
 vi.mock("../api/client", () => import("./apiMock"));
 
-async function renderApp() {
+async function renderApp(path = "/") {
   render(
-    <MemoryRouter initialEntries={["/"]}>
+    <MemoryRouter initialEntries={[path]}>
       <App />
     </MemoryRouter>,
   );
-  await screen.findByRole("heading", { level: 1, name: "Overview" });
+  await screen.findByRole("heading", {
+    level: 1,
+    name: path === "/settings" ? "Settings" : "Overview",
+  });
 }
 
 describe("theme selection", () => {
@@ -23,7 +26,7 @@ describe("theme selection", () => {
   });
 
   it("uses Clarity Dark when no choice is stored", async () => {
-    await renderApp();
+    await renderApp("/settings");
 
     expect(document.documentElement).toHaveAttribute("data-theme", "clarity-dark");
     expect(
@@ -34,7 +37,7 @@ describe("theme selection", () => {
   it("gives a stored palette precedence over the default", async () => {
     localStorage.setItem("nanayam-theme", "sage");
 
-    await renderApp();
+    await renderApp("/settings");
 
     expect(document.documentElement).toHaveAttribute("data-theme", "sage");
     expect(
@@ -55,7 +58,7 @@ describe("theme selection", () => {
 
   it("offers every palette and remembers each choice", async () => {
     const user = userEvent.setup();
-    await renderApp();
+    await renderApp("/settings");
 
     const palettes = [
       { label: "Clarity", id: "clarity" },

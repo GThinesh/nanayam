@@ -13,7 +13,7 @@ public interface AccountRepository extends MongoRepository<Account, String>, Acc
 
     List<Account> findByTypeAndStatus(AccountType type, AccountStatus status);
 
-    List<Account> findByCurrency(CurrencyCode currency);
+    List<Account> findByCurrency(String currency);
 
     List<Account> findByStatus(AccountStatus status);
 

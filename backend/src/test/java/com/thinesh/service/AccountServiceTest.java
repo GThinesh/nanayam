@@ -33,15 +33,19 @@ class AccountServiceTest {
 
     private AccountRepository accountRepository;
     private OrganisationService organisationService;
+    private CurrencyService currencyService;
     private AccountService service;
 
     @BeforeEach
     void setUp() {
         accountRepository = mock(AccountRepository.class);
         organisationService = mock(OrganisationService.class);
+        currencyService = mock(CurrencyService.class);
+        when(currencyService.requireSupported(any()))
+                .thenAnswer(invocation -> CurrencyCode.normalize(invocation.getArgument(0)));
         service = new AccountService(accountRepository, mock(TransactionRepository.class),
                 mock(RecurringTemplateRepository.class), mock(BalanceService.class), organisationService,
-                mock(AuditService.class), CLOCK);
+                currencyService, mock(AuditService.class), CLOCK);
         when(accountRepository.save(any(Account.class))).thenAnswer(invocation -> invocation.getArgument(0));
     }
 

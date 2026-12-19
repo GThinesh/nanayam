@@ -13,8 +13,8 @@ import org.junit.jupiter.api.Test;
 
 class NetWorthCalculatorTest {
 
-    private static Function<CurrencyCode, BigDecimal> rates(String sek, String lkr) {
-        Map<CurrencyCode, BigDecimal> values = Map.of(
+    private static Function<String, BigDecimal> rates(String sek, String lkr) {
+        Map<String, BigDecimal> values = Map.of(
                 CurrencyCode.USD, BigDecimal.ONE,
                 CurrencyCode.SEK, new BigDecimal(sek),
                 CurrencyCode.LKR, new BigDecimal(lkr));

@@ -69,7 +69,8 @@ public class DepositService {
                 continue;
             }
             Account linked = linkedOptional.get();
-            if (linked.getStatus() != AccountStatus.ACTIVE || linked.getCurrency() != deposit.getCurrency()) {
+            if (linked.getStatus() != AccountStatus.ACTIVE
+                    || !linked.getCurrency().equals(deposit.getCurrency())) {
                 log.error("Fixed deposit {} cannot mature: linked account {} is inactive or has another currency",
                         deposit.getId(), linked.getId());
                 continue;

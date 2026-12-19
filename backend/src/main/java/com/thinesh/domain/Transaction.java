@@ -24,13 +24,13 @@ public class Transaction {
     private TransactionSource source;
     private String accountId;
     private BigDecimal amount;
-    private CurrencyCode currency;
+    private String currency;
     private String toAccountId;
     private BigDecimal toAmount;
     private BigDecimal impliedRate;
     private String categoryId;
     private BigDecimal originalAmount;
-    private CurrencyCode originalCurrency;
+    private String originalCurrency;
     private BigDecimal originalRate;
     private String recurringTemplateId;
     private String periodKey;
@@ -42,9 +42,9 @@ public class Transaction {
     }
 
     public Transaction(String id, LocalDate date, TransactionType type, TransactionSource source,
-                       String accountId, BigDecimal amount, CurrencyCode currency,
+                       String accountId, BigDecimal amount, String currency,
                        String toAccountId, BigDecimal toAmount, BigDecimal impliedRate,
-                       String categoryId, BigDecimal originalAmount, CurrencyCode originalCurrency,
+                       String categoryId, BigDecimal originalAmount, String originalCurrency,
                        BigDecimal originalRate, String recurringTemplateId, String periodKey,
                        String fdAccountId, String description, List<String> tags) {
         this.id = id;
@@ -116,11 +116,11 @@ public class Transaction {
         this.amount = amount;
     }
 
-    public CurrencyCode getCurrency() {
+    public String getCurrency() {
         return currency;
     }
 
-    public void setCurrency(CurrencyCode currency) {
+    public void setCurrency(String currency) {
         this.currency = currency;
     }
 
@@ -164,11 +164,11 @@ public class Transaction {
         this.originalAmount = originalAmount;
     }
 
-    public CurrencyCode getOriginalCurrency() {
+    public String getOriginalCurrency() {
         return originalCurrency;
     }
 
-    public void setOriginalCurrency(CurrencyCode originalCurrency) {
+    public void setOriginalCurrency(String originalCurrency) {
         this.originalCurrency = originalCurrency;
     }
 

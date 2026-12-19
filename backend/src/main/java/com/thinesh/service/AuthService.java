@@ -44,7 +44,7 @@ public class AuthService {
 
     public Me me() {
         Optional<AppSettings> settings = settingsRepository.findById(AppSettings.SINGLETON_ID);
-        CurrencyCode currency = settings.map(AppSettings::getDefaultDisplayCurrency)
+        String currency = settings.map(AppSettings::getDefaultDisplayCurrency)
                 .orElse(CurrencyCode.SEK);
         return new Me(isSetupComplete(), currency);
     }
@@ -74,6 +74,8 @@ public class AuthService {
         if (settings.getDefaultDisplayCurrency() == null) {
             settings.setDefaultDisplayCurrency(CurrencyCode.SEK);
         }
+        settings.setCurrencies(new java.util.ArrayList<>(settings.getCurrencies()));
+        settings.setDisplayCurrency(settings.getDisplayCurrency());
         settingsRepository.save(settings);
         categoryService.seedDefaults();
         log.info("First-run password configured");

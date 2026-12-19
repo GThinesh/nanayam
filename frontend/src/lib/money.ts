@@ -4,7 +4,7 @@ import type { AccountStatus, AccountType, Currency } from "../types";
  * Sample today's rates, expressed as units per 1 USD. Cross rates derive
  * through USD so the rest of the app never stores a derived pair.
  */
-export const RATES_PER_USD: Record<Currency, number> = {
+export const RATES_PER_USD: Record<string, number> = {
   USD: 1,
   SEK: 10.35,
   LKR: 332.9,
@@ -14,7 +14,10 @@ export const SEK_LKR = RATES_PER_USD.LKR / RATES_PER_USD.SEK;
 
 export function convert(amount: number, from: Currency, to: Currency): number {
   if (from === to) return amount;
-  return (amount / RATES_PER_USD[from]) * RATES_PER_USD[to];
+  const fromRate = RATES_PER_USD[from];
+  const toRate = RATES_PER_USD[to];
+  if (!fromRate || !toRate) return amount;
+  return (amount / fromRate) * toRate;
 }
 
 export function sekTo(amountSek: number, currency: Currency): number {
@@ -47,7 +50,7 @@ export function formatCurrency(amount: number, currency: Currency, decimals = 2)
   const value = formatNumber(amount, decimals);
   if (currency === "SEK") return `${value} kr`;
   if (currency === "USD") return `$${value}`;
-  return `LKR ${value}`;
+  return `${currency} ${value}`;
 }
 
 /** "SEK 84,320.00" as used by the accounts table and certificate. */

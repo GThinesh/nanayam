@@ -27,7 +27,7 @@ public class ReportingController {
 
     @GetMapping("/net-worth")
     public NetWorthSeries netWorth(
-            @RequestParam(required = false) CurrencyCode currency,
+            @RequestParam(required = false) String currency,
             @RequestParam(defaultValue = "1Y") String range,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate asOf) {
         return reportingService.netWorth(currency, range, asOf);
@@ -35,7 +35,7 @@ public class ReportingController {
 
     @GetMapping("/cash-flow")
     public List<CashFlowRow> cashFlow(
-            @RequestParam(required = false) CurrencyCode currency,
+            @RequestParam(required = false) String currency,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         return reportingService.cashFlow(currency, from, to);
@@ -49,7 +49,7 @@ public class ReportingController {
 
     @GetMapping("/income")
     public IncomeProjection income(
-            @RequestParam(required = false) CurrencyCode currency,
+            @RequestParam(required = false) String currency,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         return reportingService.income(currency, from, to);
@@ -57,7 +57,7 @@ public class ReportingController {
 
     @GetMapping("/attribution")
     public NetWorthAttribution attribution(
-            @RequestParam(required = false) CurrencyCode currency,
+            @RequestParam(required = false) String currency,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         return reportingService.attribution(currency, from, to);

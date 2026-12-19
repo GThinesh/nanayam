@@ -354,10 +354,13 @@ export interface ConvertResult {
 
 export interface SettingsRecord {
   defaultDisplayCurrency: Currency;
+  displayCurrency: Currency;
+  currencies: Currency[];
 }
 
 export interface SettingsInput {
-  defaultDisplayCurrency: Currency;
+  defaultDisplayCurrency?: Currency;
+  displayCurrency?: Currency;
 }
 
 export interface AuditEventRecord {
@@ -550,6 +553,15 @@ export const api = {
     get: (signal?: AbortSignal) => request<SettingsRecord>("/api/settings", { signal }),
     update: (input: SettingsInput) =>
       request<SettingsRecord>("/api/settings", { method: "PUT", body: input }),
+    addCurrency: (currency: string) =>
+      request<SettingsRecord>("/api/settings/currencies", {
+        method: "POST",
+        body: { currency },
+      }),
+    removeCurrency: (currency: string) =>
+      request<SettingsRecord>(`/api/settings/currencies/${encodeURIComponent(currency)}`, {
+        method: "DELETE",
+      }),
   },
 
   auditEvents: {

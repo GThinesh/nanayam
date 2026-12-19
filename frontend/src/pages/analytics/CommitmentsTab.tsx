@@ -6,6 +6,7 @@ import type { EChartsCoreOption } from "../../lib/echarts";
 import { formatShortDate, monthsBetween, todayIso } from "../../lib/dates";
 import { messageFor } from "../../lib/errors";
 import { formatNative } from "../../lib/money";
+import { useCurrency } from "../../state/CurrencyProvider";
 import type { Currency } from "../../types";
 
 interface CommitmentsTabProps {
@@ -22,8 +23,6 @@ interface CustomApi {
   size: (point: [number, number]) => [number, number];
 }
 
-const CURRENCIES: readonly Currency[] = ["SEK", "LKR", "USD"];
-
 function quarterOf(date: string): string {
   const parsed = new Date(date);
   return `${parsed.getFullYear()}-Q${Math.floor(parsed.getMonth() / 3) + 1}`;
@@ -36,6 +35,7 @@ export function CommitmentsTab({
   loading,
   error,
 }: CommitmentsTabProps) {
+  const { currencies } = useCurrency();
   const today = useMemo(() => todayIso(), []);
   const active = useMemo(() => deposits.filter((deposit) => !deposit.matured), [deposits]);
   const names = useMemo(() => active.map((deposit) => deposit.accountName), [active]);
@@ -145,7 +145,7 @@ export function CommitmentsTab({
   );
   const ladderSeries = useMemo(
     () =>
-      CURRENCIES.map((code) => ({
+      currencies.map((code) => ({
         code,
         values: quarters.map((quarter) =>
           active
@@ -159,7 +159,7 @@ export function CommitmentsTab({
             ),
         ),
       })),
-    [active, quarters, convert, currency],
+    [active, currencies, quarters, convert, currency],
   );
 
   const ladderOption = useCallback(
@@ -218,7 +218,7 @@ export function CommitmentsTab({
 
   const scatterSeries = useMemo(
     () =>
-      CURRENCIES.map((code) => ({
+      currencies.map((code) => ({
         code,
         points: active
           .filter((deposit) => deposit.currency === code)
@@ -229,7 +229,7 @@ export function CommitmentsTab({
             deposit.accountName,
           ]),
       })),
-    [active, convert, currency],
+    [active, currencies, convert, currency],
   );
 
   const scatterOption = useCallback(
@@ -327,7 +327,7 @@ export function CommitmentsTab({
                 className="chart-host short"
               />
               <div className="legend-row">
-                {CURRENCIES.map((code, index) => (
+                {currencies.map((code, index) => (
                   <span key={code}>
                     <i
                       className="income-swatch"

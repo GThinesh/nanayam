@@ -22,7 +22,7 @@ public class Account {
     private String organisationName;
     private AccountType type;
     @Indexed(name = "account_currency")
-    private CurrencyCode currency;
+    private String currency;
     private BigDecimal openingBalance;
     private LocalDate openingDate;
     private AccountStatus status;
@@ -35,7 +35,7 @@ public class Account {
     public Account() {
     }
 
-    public Account(String id, String name, String organisationId, AccountType type, CurrencyCode currency,
+    public Account(String id, String name, String organisationId, AccountType type, String currency,
                    BigDecimal openingBalance, LocalDate openingDate, AccountStatus status,
                    DepositTerms deposit, InterestTerms interest, String notes,
                    Instant createdAt, Instant updatedAt) {
@@ -94,11 +94,11 @@ public class Account {
         this.type = type;
     }
 
-    public CurrencyCode getCurrency() {
+    public String getCurrency() {
         return currency;
     }
 
-    public void setCurrency(CurrencyCode currency) {
+    public void setCurrency(String currency) {
         this.currency = currency;
     }
 

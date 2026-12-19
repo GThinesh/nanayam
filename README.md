@@ -44,6 +44,15 @@ On first run the SPA asks you to choose the vault password. The same setup can b
 
 After that, sign in through the SPA at http://localhost:5173.
 
+## Currencies
+
+Supported currencies, the default display currency, and the current view currency are stored in
+`app_settings` (seeded with SEK, LKR, and USD). Add a currency in Settings; its Frankfurter
+history loads immediately and the daily rate job then keeps it current. A currency linked to any
+account cannot be removed, and the default display currency cannot be removed. Exchange rates are
+stored as one document per date with a `rates` map (code to units per USD), migrated from the
+legacy `sek`/`lkr` columns on startup.
+
 ## Dev stack with seeded data (Podman or Docker Compose)
 
 `compose.dev.yml` builds the whole stack from source (Vite SPA + Spring Boot jar) and runs the

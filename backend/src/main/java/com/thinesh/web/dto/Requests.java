@@ -18,6 +18,7 @@ import jakarta.validation.constraints.Size;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 /** Typed request bodies. Validation annotations guard the HTTP boundary. */
 public final class Requests {
@@ -58,7 +59,8 @@ public final class Requests {
             @NotBlank String name,
             String organisationId,
             @NotNull AccountType type,
-            @NotNull CurrencyCode currency,
+            @NotNull @Pattern(regexp = "^[A-Za-z]{3}$", message = "Currency must be a three-letter code")
+            String currency,
             @NotNull @DecimalMin("0.0") BigDecimal openingBalance,
             @NotNull LocalDate openingDate,
             AccountStatus status,
@@ -76,7 +78,8 @@ public final class Requests {
             BigDecimal toAmount,
             String categoryId,
             BigDecimal originalAmount,
-            CurrencyCode originalCurrency,
+            @Pattern(regexp = "^[A-Za-z]{3}$", message = "Currency must be a three-letter code")
+            String originalCurrency,
             BigDecimal originalRate,
             String description,
             List<String> tags) {
@@ -113,11 +116,16 @@ public final class Requests {
     }
 
     public record ManualRateRequest(
-            @NotNull @DecimalMin(value = "0.0", inclusive = false) BigDecimal sek,
-            @NotNull @DecimalMin(value = "0.0", inclusive = false) BigDecimal lkr) {
+            @NotNull Map<String, @DecimalMin(value = "0.0", inclusive = false) BigDecimal> rates) {
     }
 
     public record SettingsRequest(
-            @NotNull CurrencyCode defaultDisplayCurrency) {
+            String defaultDisplayCurrency,
+            String displayCurrency) {
+    }
+
+    public record CurrencyRequest(
+            @NotBlank @Pattern(regexp = "^[A-Za-z]{3}$", message = "Currency must be a three-letter code")
+            String currency) {
     }
 }

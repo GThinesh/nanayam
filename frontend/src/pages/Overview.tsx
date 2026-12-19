@@ -266,6 +266,7 @@ export function Overview() {
                 <p className="panel-sub">No accounts yet.</p>
               ) : null}
               {accounts.length > 0 ? (
+                <div className="accounts-scroll">
                 <table className="ledger-table">
                   <thead>
                     <tr>
@@ -328,6 +329,7 @@ export function Overview() {
                     })}
                   </tbody>
                 </table>
+                </div>
               ) : null}
             </section>
           </div>

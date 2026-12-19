@@ -237,8 +237,7 @@ const DEFAULT_RATES: ExchangeRate[] = [
     id: "2026-12-09",
     date: "2026-12-09",
     base: "USD",
-    sek: 10.35,
-    lkr: 332.9,
+    rates: { SEK: 10.35, LKR: 332.9 },
     source: "FRANKFURTER",
     fetchedAt: "2026-12-09T07:00:00Z",
   },
@@ -246,8 +245,7 @@ const DEFAULT_RATES: ExchangeRate[] = [
     id: "2026-12-10",
     date: "2026-12-10",
     base: "USD",
-    sek: 10.35,
-    lkr: 332.9,
+    rates: { SEK: 10.35, LKR: 332.9 },
     source: "FRANKFURTER",
     fetchedAt: "2026-12-10T07:00:00Z",
   },
@@ -683,13 +681,12 @@ export const api = {
       if (!rate) throw new ApiError(404, "No exchange rate for this date");
       return rate;
     }),
-    set: vi.fn<(date: string, body: { sek: number; lkr: number }) => Promise<ExchangeRate>>(
+    set: vi.fn<(date: string, body: { rates: Record<string, number> }) => Promise<ExchangeRate>>(
       async (date, body) => ({
         id: date,
         date,
         base: "USD",
-        sek: body.sek,
-        lkr: body.lkr,
+        rates: body.rates,
         source: "MANUAL",
       }),
     ),
@@ -755,14 +752,47 @@ export const api = {
     ),
   },
 
-  settings: {
-    get: vi.fn<() => Promise<SettingsRecord>>(async () => ({
+  settings: (() => {
+    let state: SettingsRecord = {
       defaultDisplayCurrency: "SEK",
-    })),
-    update: vi.fn<(input: SettingsInput) => Promise<SettingsRecord>>(async (input) => ({
-      defaultDisplayCurrency: input.defaultDisplayCurrency,
-    })),
-  },
+      displayCurrency: "SEK",
+      currencies: ["SEK", "LKR", "USD"],
+    };
+    const snapshot = (): SettingsRecord => ({
+      ...state,
+      currencies: [...state.currencies],
+    });
+    return {
+      get: vi.fn<() => Promise<SettingsRecord>>(async () => snapshot()),
+      update: vi.fn<(input: SettingsInput) => Promise<SettingsRecord>>(async (input) => {
+        if (input.defaultDisplayCurrency !== undefined) {
+          state = { ...state, defaultDisplayCurrency: input.defaultDisplayCurrency };
+        }
+        if (input.displayCurrency !== undefined) {
+          state = { ...state, displayCurrency: input.displayCurrency };
+        }
+        return snapshot();
+      }),
+      addCurrency: vi.fn<(currency: string) => Promise<SettingsRecord>>(async (currency) => {
+        const code = currency.trim().toUpperCase();
+        if (!state.currencies.includes(code)) {
+          state = { ...state, currencies: [...state.currencies, code] };
+        }
+        return snapshot();
+      }),
+      removeCurrency: vi.fn<(currency: string) => Promise<SettingsRecord>>(async (currency) => {
+        state = {
+          ...state,
+          currencies: state.currencies.filter((code) => code !== currency),
+          displayCurrency:
+            state.displayCurrency === currency
+              ? state.defaultDisplayCurrency
+              : state.displayCurrency,
+        };
+        return snapshot();
+      }),
+    };
+  })(),
 
   auditEvents: {
     list: vi.fn<(limit?: number, signal?: AbortSignal) => Promise<AuditEventRecord[]>>(

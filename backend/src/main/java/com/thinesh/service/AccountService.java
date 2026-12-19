@@ -38,27 +38,31 @@ public class AccountService {
     private final RecurringTemplateRepository templateRepository;
     private final BalanceService balanceService;
     private final OrganisationService organisationService;
+    private final CurrencyService currencyService;
     private final AuditService auditService;
     private final Clock clock;
 
     public AccountService(AccountRepository accountRepository, TransactionRepository transactionRepository,
                           RecurringTemplateRepository templateRepository, BalanceService balanceService,
-                          OrganisationService organisationService, AuditService auditService, Clock clock) {
+                          OrganisationService organisationService, CurrencyService currencyService,
+                          AuditService auditService, Clock clock) {
         this.accountRepository = accountRepository;
         this.transactionRepository = transactionRepository;
         this.templateRepository = templateRepository;
         this.balanceService = balanceService;
         this.organisationService = organisationService;
+        this.currencyService = currencyService;
         this.auditService = auditService;
         this.clock = clock;
     }
 
-    public List<Account> list(AccountStatus status, AccountType type, CurrencyCode currency) {
+    public List<Account> list(AccountStatus status, AccountType type, String currency) {
+        String wanted = currency == null ? null : CurrencyCode.normalize(currency);
         Map<String, String> organisationNames = organisationService.nameById();
         return accountRepository.findAll().stream()
                 .filter(account -> status == null || account.getStatus() == status)
                 .filter(account -> type == null || account.getType() == type)
-                .filter(account -> currency == null || account.getCurrency() == currency)
+                .filter(account -> wanted == null || wanted.equals(account.getCurrency()))
                 .sorted(Comparator.comparing(Account::getName, Comparator.nullsLast(String::compareToIgnoreCase)))
                 .map(account -> withOrganisationName(account, organisationNames))
                 .toList();
@@ -69,7 +73,8 @@ public class AccountService {
                 .orElseThrow(() -> ApiException.notFound("Account not found: " + id)));
     }
 
-    public Account create(AccountRequest request) {
+    public Account create(AccountRequest rawRequest) {
+        AccountRequest request = withValidatedCurrency(rawRequest);
         String id = UUID.randomUUID().toString();
         Account account = buildAccount(id, Instant.now(clock), request, null);
         Account saved = accountRepository.save(account);
@@ -81,7 +86,8 @@ public class AccountService {
         return withOrganisationName(saved);
     }
 
-    public Account update(String id, AccountRequest request) {
+    public Account update(String id, AccountRequest rawRequest) {
+        AccountRequest request = withValidatedCurrency(rawRequest);
         Account existing = get(id);
         if (isInterestBearing(existing.getType()) != isInterestBearing(request.type())
                 && isReferenced(id)) {
@@ -218,7 +224,7 @@ public class AccountService {
         if (linked.getStatus() != AccountStatus.ACTIVE) {
             throw ApiException.badRequest("Linked account must be active");
         }
-        if (linked.getCurrency() != request.currency()) {
+        if (!linked.getCurrency().equals(request.currency())) {
             throw ApiException.badRequest("Linked account must use the same currency");
         }
 
@@ -323,6 +329,13 @@ public class AccountService {
                 || transactionRepository.countByToAccountId(id) > 0
                 || templateRepository.countByAccountId(id) > 0
                 || templateRepository.countByToAccountId(id) > 0;
+    }
+
+    private AccountRequest withValidatedCurrency(AccountRequest request) {
+        String currency = currencyService.requireSupported(request.currency());
+        return new AccountRequest(request.name(), request.organisationId(), request.type(), currency,
+                request.openingBalance(), request.openingDate(), request.status(), request.deposit(),
+                request.interest(), request.notes());
     }
 
     static BigDecimal scaleMoney(BigDecimal value) {

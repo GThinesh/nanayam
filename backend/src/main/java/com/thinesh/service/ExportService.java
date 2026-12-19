@@ -112,6 +112,8 @@ public class ExportService {
                     Map<String, Object> map = new LinkedHashMap<>();
                     map.put("id", settings.getId());
                     map.put("defaultDisplayCurrency", settings.getDefaultDisplayCurrency());
+                    map.put("displayCurrency", settings.getDisplayCurrency());
+                    map.put("currencies", settings.getCurrencies());
                     map.put("categoriesSeeded", settings.isCategoriesSeeded());
                     return map;
                 })

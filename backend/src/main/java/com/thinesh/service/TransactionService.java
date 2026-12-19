@@ -150,7 +150,7 @@ public class TransactionService {
                     .orElseThrow(() -> ApiException.badRequest("Counter account not found: " + request.toAccountId()));
             AccountService.requireTransactable(target);
             toAccountId = target.getId();
-            if (target.getCurrency() == account.getCurrency()) {
+            if (target.getCurrency().equals(account.getCurrency())) {
                 if (request.toAmount() != null
                         && AccountService.scaleMoney(request.toAmount()).compareTo(amount) != 0) {
                     throw ApiException.badRequest("Same-currency transfers require toAmount = amount");
@@ -186,7 +186,7 @@ public class TransactionService {
         }
 
         BigDecimal originalAmount = null;
-        CurrencyCode originalCurrency = null;
+        String originalCurrency = null;
         BigDecimal originalRate = null;
         if (request.originalAmount() != null || request.originalCurrency() != null
                 || request.originalRate() != null) {
@@ -196,11 +196,15 @@ public class TransactionService {
             if (request.originalCurrency() == null) {
                 throw ApiException.badRequest("originalCurrency is required with originalAmount");
             }
-            if (request.originalCurrency() == account.getCurrency()) {
+            String requestedOriginal = CurrencyCode.normalize(request.originalCurrency());
+            if (!CurrencyCode.isValid(requestedOriginal)) {
+                throw ApiException.badRequest("originalCurrency must be a three-letter currency code");
+            }
+            if (requestedOriginal.equals(account.getCurrency())) {
                 throw ApiException.badRequest("originalCurrency must differ from the account currency");
             }
             originalAmount = AccountService.scaleMoney(request.originalAmount());
-            originalCurrency = request.originalCurrency();
+            originalCurrency = requestedOriginal;
             originalRate = request.originalRate() != null
                     ? request.originalRate().setScale(RATE_SCALE, RoundingMode.HALF_UP)
                     : amount.divide(originalAmount, RATE_SCALE, RoundingMode.HALF_UP);

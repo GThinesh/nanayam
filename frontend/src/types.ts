@@ -1,6 +1,7 @@
-export const CURRENCIES = ["SEK", "LKR", "USD"] as const;
+export const DEFAULT_CURRENCIES = ["SEK", "LKR", "USD"] as const;
 
-export type Currency = (typeof CURRENCIES)[number];
+/** Uppercase ISO 4217 code; the supported set is stored in app settings. */
+export type Currency = string;
 
 export type AccountType = "SAVINGS" | "CHECKING" | "MONEY_MARKET" | "FIXED_DEPOSIT";
 export type AccountStatus = "ACTIVE" | "CLOSED" | "ARCHIVED";
@@ -126,9 +127,9 @@ export interface ExchangeRate {
   id: string;
   date: string;
   base: "USD";
-  sek: number;
-  lkr: number;
-  source: "FRANKFURTER" | "FAWAZ_FALLBACK" | "MANUAL";
+  rates: Record<string, number>;
+  sources?: Record<string, string>;
+  source?: string;
   fetchedAt?: string;
 }
 

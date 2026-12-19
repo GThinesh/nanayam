@@ -78,8 +78,8 @@ public class ReportingService {
         this.clock = clock;
     }
 
-    public NetWorthSeries netWorth(CurrencyCode reporting, String range, LocalDate asOf) {
-        CurrencyCode currency = reporting != null ? reporting : CurrencyCode.SEK;
+    public NetWorthSeries netWorth(String reporting, String range, LocalDate asOf) {
+        String currency = reporting != null && !reporting.isBlank() ? CurrencyCode.normalize(reporting) : CurrencyCode.SEK;
         String normalized = normalizeRange(range);
         LocalDate end = asOf != null ? asOf : LocalDate.now(clock);
         List<Account> accounts = accountRepository.findAll().stream()
@@ -105,7 +105,7 @@ public class ReportingService {
         List<ExchangeRate> rates = exchangeRateRepository.findByDateLessThanEqualOrderByDateAsc(end);
         List<NetWorthPoint> points = new ArrayList<>(dates.size());
         for (LocalDate date : dates) {
-            Map<CurrencyCode, BigDecimal> usdRates = usdRatesAt(rates, date);
+            Map<String, BigDecimal> usdRates = usdRatesAt(rates, date);
             List<AccountBalance> balances = new ArrayList<>();
             for (Account account : accounts) {
                 BigDecimal balance = ledgers.get(account.getId()).balanceAt(date);
@@ -119,8 +119,8 @@ public class ReportingService {
         return new NetWorthSeries(currency, normalized, points);
     }
 
-    public List<CashFlowRow> cashFlow(CurrencyCode reporting, LocalDate from, LocalDate to) {
-        CurrencyCode currency = reporting != null ? reporting : CurrencyCode.SEK;
+    public List<CashFlowRow> cashFlow(String reporting, LocalDate from, LocalDate to) {
+        String currency = reporting != null && !reporting.isBlank() ? CurrencyCode.normalize(reporting) : CurrencyCode.SEK;
         LocalDate end = to != null ? to : LocalDate.now(clock);
         LocalDate start = from != null ? from : end.minusMonths(6);
         if (start.isAfter(end)) {
@@ -189,8 +189,8 @@ public class ReportingService {
      * Forward-looking income. Cash-in places FD net interest on its maturity date and recurring
      * income on its scheduled dates. Accrual spreads FD and money-market interest across months.
      */
-    public IncomeProjection income(CurrencyCode reporting, LocalDate from, LocalDate to) {
-        CurrencyCode currency = reporting != null ? reporting : CurrencyCode.SEK;
+    public IncomeProjection income(String reporting, LocalDate from, LocalDate to) {
+        String currency = reporting != null && !reporting.isBlank() ? CurrencyCode.normalize(reporting) : CurrencyCode.SEK;
         LocalDate today = LocalDate.now(clock);
         LocalDate start = from != null ? from : today;
         LocalDate end = to != null ? to : start.plusYears(1);
@@ -338,8 +338,8 @@ public class ReportingService {
      * money-market accrual and new-account openings are valued at their own dates. The remaining
      * difference is reported as FX and other, absorbing valuation and cross-currency effects.
      */
-    public NetWorthAttribution attribution(CurrencyCode reporting, LocalDate from, LocalDate to) {
-        CurrencyCode currency = reporting != null ? reporting : CurrencyCode.SEK;
+    public NetWorthAttribution attribution(String reporting, LocalDate from, LocalDate to) {
+        String currency = reporting != null && !reporting.isBlank() ? CurrencyCode.normalize(reporting) : CurrencyCode.SEK;
         LocalDate end = to != null ? to : LocalDate.now(clock);
         LocalDate start = from != null ? from : end.minusMonths(6);
         if (end.isBefore(start)) {
@@ -447,8 +447,8 @@ public class ReportingService {
     }
 
     private BigDecimal netWorthOn(List<Account> accounts, Map<String, AccountLedger> ledgers,
-                                  List<ExchangeRate> rates, CurrencyCode currency, LocalDate date) {
-        Map<CurrencyCode, BigDecimal> usdRates = usdRatesAt(rates, date);
+                                  List<ExchangeRate> rates, String currency, LocalDate date) {
+        Map<String, BigDecimal> usdRates = usdRatesAt(rates, date);
         List<AccountBalance> balances = new ArrayList<>();
         for (Account account : accounts) {
             BigDecimal balance = ledgers.get(account.getId()).balanceAt(date);
@@ -459,8 +459,8 @@ public class ReportingService {
         return netWorthAt(balances, currency, usdRates, date);
     }
 
-    private BigDecimal netWorthAt(List<AccountBalance> balances, CurrencyCode reporting,
-                                  Map<CurrencyCode, BigDecimal> usdRates, LocalDate date) {
+    private BigDecimal netWorthAt(List<AccountBalance> balances, String reporting,
+                                  Map<String, BigDecimal> usdRates, LocalDate date) {
         try {
             return NetWorthCalculator.netWorth(balances, reporting, usdRates::get);
         } catch (IllegalArgumentException exception) {
@@ -468,21 +468,14 @@ public class ReportingService {
         }
     }
 
-    private static Map<CurrencyCode, BigDecimal> usdRatesAt(List<ExchangeRate> ascending, LocalDate date) {
+    private static Map<String, BigDecimal> usdRatesAt(List<ExchangeRate> ascending, LocalDate date) {
         Optional<ExchangeRate> rate = ForwardFill.latestAtOrBefore(ascending, date);
         if (rate.isEmpty() && !ascending.isEmpty()) {
             rate = Optional.of(ascending.get(0));
         }
-        Map<CurrencyCode, BigDecimal> rates = new EnumMap<>(CurrencyCode.class);
+        Map<String, BigDecimal> rates = new HashMap<>();
         rates.put(CurrencyCode.USD, ONE);
-        rate.ifPresent(exchangeRate -> {
-            if (exchangeRate.getSek() != null) {
-                rates.put(CurrencyCode.SEK, exchangeRate.getSek());
-            }
-            if (exchangeRate.getLkr() != null) {
-                rates.put(CurrencyCode.LKR, exchangeRate.getLkr());
-            }
-        });
+        rate.ifPresent(exchangeRate -> rates.putAll(exchangeRate.ratesIncludingLegacy()));
         return rates;
     }
 

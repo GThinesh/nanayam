@@ -1,5 +1,6 @@
 package com.thinesh.domain;
 
+import java.util.List;
 import org.springframework.data.annotation.Id;
 import org.springframework.data.mongodb.core.mapping.Document;
 
@@ -11,14 +12,16 @@ public class AppSettings {
     @Id
     private String id;
     private String passwordHash;
-    private CurrencyCode defaultDisplayCurrency;
+    private String defaultDisplayCurrency;
+    private String displayCurrency;
+    private List<String> currencies;
     private boolean categoriesSeeded;
     private boolean organisationsMigrated;
 
     public AppSettings() {
     }
 
-    public AppSettings(String id, String passwordHash, CurrencyCode defaultDisplayCurrency, boolean categoriesSeeded) {
+    public AppSettings(String id, String passwordHash, String defaultDisplayCurrency, boolean categoriesSeeded) {
         this.id = id;
         this.passwordHash = passwordHash;
         this.defaultDisplayCurrency = defaultDisplayCurrency;
@@ -41,12 +44,30 @@ public class AppSettings {
         this.passwordHash = passwordHash;
     }
 
-    public CurrencyCode getDefaultDisplayCurrency() {
+    public String getDefaultDisplayCurrency() {
         return defaultDisplayCurrency;
     }
 
-    public void setDefaultDisplayCurrency(CurrencyCode defaultDisplayCurrency) {
+    public void setDefaultDisplayCurrency(String defaultDisplayCurrency) {
         this.defaultDisplayCurrency = defaultDisplayCurrency;
+    }
+
+    /** The currency currently used for reports and views; falls back to the default. */
+    public String getDisplayCurrency() {
+        return displayCurrency != null ? displayCurrency : getDefaultDisplayCurrency();
+    }
+
+    public void setDisplayCurrency(String displayCurrency) {
+        this.displayCurrency = displayCurrency;
+    }
+
+    /** Supported currencies; missing on legacy documents, so it falls back to the seed set. */
+    public List<String> getCurrencies() {
+        return currencies == null || currencies.isEmpty() ? CurrencyCode.DEFAULTS : List.copyOf(currencies);
+    }
+
+    public void setCurrencies(List<String> currencies) {
+        this.currencies = currencies == null ? null : List.copyOf(currencies);
     }
 
     public boolean isCategoriesSeeded() {

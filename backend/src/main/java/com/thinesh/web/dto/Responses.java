@@ -17,7 +17,7 @@ public final class Responses {
     public record AuthStatus(boolean setupComplete) {
     }
 
-    public record Me(boolean setupComplete, CurrencyCode defaultDisplayCurrency) {
+    public record Me(boolean setupComplete, String defaultDisplayCurrency) {
     }
 
     public record Login(Instant expiresAt) {
@@ -26,21 +26,21 @@ public final class Responses {
     public record Message(String message) {
     }
 
-    public record Balance(String accountId, LocalDate asOf, CurrencyCode currency,
+    public record Balance(String accountId, LocalDate asOf, String currency,
                           BigDecimal balance, boolean negative) {
     }
 
     public record NetWorthPoint(LocalDate date, BigDecimal value) {
     }
 
-    public record NetWorthSeries(CurrencyCode currency, String range, List<NetWorthPoint> points) {
+    public record NetWorthSeries(String currency, String range, List<NetWorthPoint> points) {
     }
 
     public record CashFlowRow(String month, String categoryId, String categoryName,
                               CategoryKind kind, BigDecimal amount) {
     }
 
-    public record DepositScheduleRow(String accountId, String accountName, CurrencyCode currency,
+    public record DepositScheduleRow(String accountId, String accountName, String currency,
                                      BigDecimal principal, BigDecimal grossInterest, BigDecimal taxAmount,
                                      BigDecimal netInterest, BigDecimal impliedAnnualRate,
                                      LocalDate startDate, LocalDate endDate, BigDecimal progress,
@@ -49,16 +49,16 @@ public final class Responses {
     }
 
     public record ProjectionRow(LocalDate date, String templateId, String name, TransactionType type,
-                                BigDecimal amount, CurrencyCode currency, String accountId,
+                                BigDecimal amount, String currency, String accountId,
                                 String categoryId, String toAccountId) {
     }
 
-    public record ConvertResult(BigDecimal amount, CurrencyCode from, CurrencyCode to,
+    public record ConvertResult(BigDecimal amount, String from, String to,
                                 LocalDate date, BigDecimal converted) {
     }
 
     public record IncomeEvent(LocalDate date, String source, String sourceId, String label,
-                              String certainty, CurrencyCode nativeCurrency,
+                              String certainty, String nativeCurrency,
                               BigDecimal nativeAmount, BigDecimal amount) {
     }
 
@@ -66,7 +66,7 @@ public final class Responses {
                               BigDecimal recurringIncome) {
     }
 
-    public record IncomeProjection(CurrencyCode currency, LocalDate from, LocalDate to,
+    public record IncomeProjection(String currency, LocalDate from, LocalDate to,
                                    List<IncomeEvent> events, List<IncomeMonth> cashIn,
                                    List<IncomeMonth> accrual) {
     }
@@ -74,7 +74,7 @@ public final class Responses {
     public record AttributionComponent(String key, String label, BigDecimal amount, String kind) {
     }
 
-    public record NetWorthAttribution(CurrencyCode currency, LocalDate from, LocalDate to,
+    public record NetWorthAttribution(String currency, LocalDate from, LocalDate to,
                                       BigDecimal opening, BigDecimal closing,
                                       List<AttributionComponent> components) {
     }
@@ -82,6 +82,7 @@ public final class Responses {
     public record GenerationResult(int generated) {
     }
 
-    public record Settings(CurrencyCode defaultDisplayCurrency) {
+    public record Settings(String defaultDisplayCurrency, String displayCurrency,
+                           List<String> currencies) {
     }
 }

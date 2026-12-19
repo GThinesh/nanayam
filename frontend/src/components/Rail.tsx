@@ -1,9 +1,9 @@
 import { useState } from "react";
 import { NavLink } from "react-router-dom";
 import { formatNumber } from "../lib/money";
+import { useCurrency } from "../state/CurrencyProvider";
 import { useRates } from "../state/RatesProvider";
 import { NavIcon, type NavIconName } from "./NavIcon";
-import { ThemePicker } from "./ThemePicker";
 
 interface NavItem {
   to: string;
@@ -26,6 +26,7 @@ const NAV_ITEMS: NavItem[] = [
 
 export function Rail() {
   const { rates, updatedLabel } = useRates();
+  const { currencies } = useCurrency();
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
@@ -62,13 +63,16 @@ export function Rail() {
         ))}
       </nav>
 
-      <ThemePicker compact />
-
       <div className="rail-foot">
         <div>Rates updated</div>
         <div className="rate-line">{updatedLabel}</div>
-        <div className="rate-line">1 USD = {formatNumber(rates.SEK)} SEK</div>
-        <div className="rate-line">1 USD = {formatNumber(rates.LKR)} LKR</div>
+        {currencies
+          .filter((code) => code !== "USD")
+          .map((code) => (
+            <div className="rate-line" key={code}>
+              1 USD = {formatNumber(rates[code])} {code}
+            </div>
+          ))}
       </div>
     </aside>
   );

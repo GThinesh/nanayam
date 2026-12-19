@@ -50,7 +50,7 @@ public class ExchangeRateController {
     public ExchangeRate manualOverride(
             @PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date,
             @Valid @RequestBody ManualRateRequest request) {
-        return exchangeRateService.manualOverride(date, request.sek(), request.lkr());
+        return exchangeRateService.manualOverride(date, request.rates());
     }
 
     @PostMapping("/refresh")
@@ -71,11 +71,11 @@ public class ExchangeRateController {
     @GetMapping("/convert")
     public ConvertResult convert(
             @RequestParam BigDecimal amount,
-            @RequestParam CurrencyCode from,
-            @RequestParam CurrencyCode to,
+            @RequestParam String from,
+            @RequestParam String to,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate date) {
         LocalDate effective = date != null ? date : LocalDate.now();
-        return new ConvertResult(amount, from, to, effective,
-                exchangeRateService.convert(amount, from, to, effective));
+        return new ConvertResult(amount, CurrencyCode.normalize(from), CurrencyCode.normalize(to),
+                effective, exchangeRateService.convert(amount, from, to, effective));
     }
 }

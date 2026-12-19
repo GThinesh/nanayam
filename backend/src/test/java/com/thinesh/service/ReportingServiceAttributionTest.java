@@ -43,8 +43,8 @@ class ReportingServiceAttributionTest {
 
     @BeforeEach
     void setUp() {
-        when(exchangeRateService.convert(any(BigDecimal.class), any(CurrencyCode.class),
-                any(CurrencyCode.class), any(LocalDate.class)))
+        when(exchangeRateService.convert(any(BigDecimal.class), any(String.class),
+                any(String.class), any(LocalDate.class)))
                 .thenAnswer(invocation -> ((BigDecimal) invocation.getArgument(0))
                         .setScale(2, RoundingMode.HALF_UP));
         service = new ReportingService(accountRepository, transactionRepository,

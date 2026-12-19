@@ -193,7 +193,7 @@ public class RecurringService {
             Account target = accountRepository.findById(request.toAccountId())
                     .orElseThrow(() -> ApiException.badRequest("Counter account not found"));
             AccountService.requireTransactable(target);
-            if (target.getCurrency() != account.getCurrency()) {
+            if (!target.getCurrency().equals(account.getCurrency())) {
                 throw ApiException.badRequest(
                         "Recurring transfers must share a currency; use manual transfers for FX moves");
             }

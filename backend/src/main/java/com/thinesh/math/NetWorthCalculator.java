@@ -19,11 +19,11 @@ public final class NetWorthCalculator {
     private NetWorthCalculator() {
     }
 
-    public record AccountBalance(CurrencyCode currency, BigDecimal amount) {
+    public record AccountBalance(String currency, BigDecimal amount) {
     }
 
-    public static BigDecimal convert(BigDecimal amount, CurrencyCode from, CurrencyCode to,
-                                     Function<CurrencyCode, BigDecimal> usdRate) {
+    public static BigDecimal convert(BigDecimal amount, String from, String to,
+                                     Function<String, BigDecimal> usdRate) {
         if (amount == null || amount.signum() == 0) {
             return BigDecimal.ZERO.setScale(MONEY_SCALE, RoundingMode.HALF_UP);
         }
@@ -39,8 +39,8 @@ public final class NetWorthCalculator {
         return amount.multiply(crossRate).setScale(MONEY_SCALE, RoundingMode.HALF_UP);
     }
 
-    public static BigDecimal netWorth(Collection<AccountBalance> balances, CurrencyCode reporting,
-                                      Function<CurrencyCode, BigDecimal> usdRate) {
+    public static BigDecimal netWorth(Collection<AccountBalance> balances, String reporting,
+                                      Function<String, BigDecimal> usdRate) {
         BigDecimal total = BigDecimal.ZERO;
         for (AccountBalance balance : balances) {
             total = total.add(convert(balance.amount(), balance.currency(), reporting, usdRate));

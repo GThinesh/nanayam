@@ -7,10 +7,12 @@ import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
 
+import com.thinesh.domain.AppSettings;
 import com.thinesh.domain.CurrencyCode;
 import com.thinesh.domain.ExchangeRate;
 import com.thinesh.domain.RateSource;
 import com.thinesh.math.ForwardFill;
+import com.thinesh.repository.AppSettingsRepository;
 import com.thinesh.repository.ExchangeRateRepository;
 import java.math.BigDecimal;
 import java.time.Clock;
@@ -28,15 +30,18 @@ class ExchangeRateServiceTest {
     private static final ZoneId STOCKHOLM = ZoneId.of("Europe/Stockholm");
 
     private ExchangeRateRepository repository;
+    private AppSettingsRepository settingsRepository;
+    private FrankfurterClient client;
     private ExchangeRateService service;
     private Clock clock;
 
     @BeforeEach
     void setUp() {
         repository = mock(ExchangeRateRepository.class);
-        FrankfurterClient client = mock(FrankfurterClient.class);
+        settingsRepository = mock(AppSettingsRepository.class);
+        client = mock(FrankfurterClient.class);
         clock = Clock.fixed(Instant.parse("2026-12-10T08:00:00Z"), STOCKHOLM);
-        service = new ExchangeRateService(repository, client, clock);
+        service = new ExchangeRateService(repository, settingsRepository, client, clock);
     }
 
     private static ExchangeRate rate(String date, String sek, String lkr, RateSource source) {
@@ -114,5 +119,47 @@ class ExchangeRateServiceTest {
         assertThat(saved.getValue().getSource()).isEqualTo(RateSource.FRANKFURTER);
         assertThat(saved.getValue().getSek()).isEqualByComparingTo("10.1234");
         assertThat(saved.getValue().getLkr()).isEqualByComparingTo("300.5");
+        assertThat(saved.getValue().getRate("SEK")).isEqualByComparingTo("10.1234");
+        assertThat(saved.getValue().getRate("LKR")).isEqualByComparingTo("300.5");
+    }
+
+    @Test
+    void loadCurrencyHistoryMergesANewCurrencyIntoExistingManualRows() {
+        AppSettings settings = new AppSettings(AppSettings.SINGLETON_ID, "hash", CurrencyCode.SEK, true);
+        settings.setCurrencies(List.of(CurrencyCode.SEK, CurrencyCode.LKR, CurrencyCode.USD, "EUR"));
+        when(settingsRepository.findById(AppSettings.SINGLETON_ID)).thenReturn(Optional.of(settings));
+        when(repository.findById("2026-12-08"))
+                .thenReturn(Optional.of(rate("2026-12-08", "9.9", "299.0", RateSource.MANUAL)));
+        when(client.range(LocalDate.of(2021, 12, 10), LocalDate.of(2026, 12, 10), settings.getCurrencies()))
+                .thenReturn(List.of(
+                        new FrankfurterClient.FrankfurterRate("2026-12-08", "USD", "EUR", new BigDecimal("0.92")),
+                        new FrankfurterClient.FrankfurterRate("2026-12-08", "USD", "SEK", new BigDecimal("11.0"))));
+
+        int written = service.loadCurrencyHistory("EUR");
+
+        ArgumentCaptor<ExchangeRate> saved = ArgumentCaptor.forClass(ExchangeRate.class);
+        verify(repository).save(saved.capture());
+        assertThat(written).isEqualTo(1);
+        ExchangeRate row = saved.getValue();
+        assertThat(row.getRate("EUR")).isEqualByComparingTo("0.92");
+        assertThat(row.getRate("SEK")).isEqualByComparingTo("9.9");
+        assertThat(row.getRate("LKR")).isEqualByComparingTo("299.0");
+        assertThat(row.getSources().get("SEK")).isEqualTo(RateSource.MANUAL);
+        assertThat(row.getSources().get("EUR")).isEqualTo(RateSource.FRANKFURTER);
+    }
+
+    @Test
+    void loadCurrencyHistoryRejectsACodeTheProviderDoesNotQuote() {
+        AppSettings settings = new AppSettings(AppSettings.SINGLETON_ID, "hash", CurrencyCode.SEK, true);
+        settings.setCurrencies(List.of(CurrencyCode.SEK, CurrencyCode.LKR, CurrencyCode.USD, "ZZZ"));
+        when(settingsRepository.findById(AppSettings.SINGLETON_ID)).thenReturn(Optional.of(settings));
+        when(client.range(LocalDate.of(2021, 12, 10), LocalDate.of(2026, 12, 10), settings.getCurrencies()))
+                .thenReturn(List.of(
+                        new FrankfurterClient.FrankfurterRate("2026-12-08", "USD", "SEK", new BigDecimal("10.0"))));
+
+        org.assertj.core.api.Assertions.assertThatThrownBy(() -> service.loadCurrencyHistory("ZZZ"))
+                .isInstanceOf(com.thinesh.web.ApiException.class)
+                .hasMessageContaining("No exchange rate found for ZZZ");
+        verify(repository, never()).save(any());
     }
 }

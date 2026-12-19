@@ -37,7 +37,7 @@ public class AccountController {
     @GetMapping
     public List<Account> list(@RequestParam(required = false) AccountStatus status,
                               @RequestParam(required = false) AccountType type,
-                              @RequestParam(required = false) CurrencyCode currency) {
+                              @RequestParam(required = false) String currency) {
         return accountService.list(status, type, currency);
     }
 
